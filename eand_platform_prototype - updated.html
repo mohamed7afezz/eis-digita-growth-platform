@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>e& SMB Digital Growth Platform — Interactive Prototype</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <style>
@@ -575,7 +576,7 @@ var SMBS = [
   {id:4,nm:"Atlas Real Estate",vert:"Real Estate",loc:"Dubai JLT",tier:"Growth",status:"pending",health:72,init:"AT",col:"#9B6000",svcs:["Website","GBP","Analytics","Paid Ads","Landing Page"]},
   {id:5,nm:"Pixel Tech Solutions",vert:"Professional Services",loc:"Abu Dhabi",tier:"Pro",status:"active",health:97,init:"PT",col:"#6B21A8",svcs:["Website","GBP","Social","SEO","Analytics","Email"]}
 ];
-var ICONS = {Website:"🌐",GBP:"📍",Social:"📱",Analytics:"📊",SEO:"🔍","Landing Page":"🎯","Paid Ads":"📣",Sentiment:"💬",Chatbot:"🤖",Email:"📧"};
+var ICONS = {Website:"fa-solid fa-globe",GBP:"fa-solid fa-location-dot",Social:"fa-solid fa-mobile-screen",Analytics:"fa-solid fa-chart-simple",SEO:"fa-solid fa-magnifying-glass","Landing Page":"fa-solid fa-bullseye","Paid Ads":"fa-solid fa-bullhorn",Sentiment:"fa-solid fa-comments",Chatbot:"fa-solid fa-robot",Email:"fa-solid fa-envelope"};
 
 // ── HELPERS ────────────────────────────────────────────────
 function el(type, props) {
@@ -634,7 +635,7 @@ function SMBDash() {
         RC('div',{className:'ph-sub'},'Growth Plan · Dubai Marina · Last sync 2 hours ago')
       ),
       RC('div',{className:'ph-r'},
-        RC('div',{className:'nbell'},RC('span',null,'🔔'),RC('div',{className:'ndot'})),
+        RC('div',{className:'nbell'},RC('i',{className:'fa-solid fa-bell',style:{color:'var(--tertiary)'}}),RC('div',{className:'ndot'})),
         RC('button',{className:'btn btn-p'},'Download Report')
       )
     ),
@@ -698,7 +699,7 @@ function SMBDash() {
             smb.svcs.map(function(s){
               return RC('div',{key:s,className:'svc-it'},
                 RC('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:7}},
-                  RC('span',{style:{fontSize:18}},ICONS[s]||'⚙️'),
+                  RC('i',{className:ICONS[s]||'fa-solid fa-gear',style:{fontSize:16,color:'var(--red)'}}),
                   Tag('t-ok','Live')
                 ),
                 RC('div',{style:{fontSize:12,fontWeight:700,color:'var(--t-head)'}},s),
@@ -709,12 +710,12 @@ function SMBDash() {
         ),
         RC('div',{className:'card'},
           RC('div',{className:'ch'},RC('div',{className:'ct'},'Action Required'),Tag('t-warn','3 items')),
-          [{icon:'✅',t:'Approve May social posts',s:'Due today'},
-           {icon:'📊',t:'April report ready to view',s:'Delivered May 5'},
-           {icon:'⭐',t:'Monthly satisfaction survey',s:'2 min to complete'}
+          [{icon:'fa-solid fa-circle-check',t:'Approve May social posts',s:'Due today'},
+           {icon:'fa-solid fa-chart-simple',t:'April report ready to view',s:'Delivered May 5'},
+           {icon:'fa-solid fa-star',t:'Monthly satisfaction survey',s:'2 min to complete'}
           ].map(function(a,i){
             return RC('div',{key:i,style:{display:'flex',alignItems:'center',gap:12,padding:'13px 16px',borderBottom:i<2?'1px solid var(--b1)':'none',cursor:'pointer'}},
-              RC('div',{style:{width:36,height:36,background:'var(--bg2)',border:'1px solid var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}},a.icon),
+              RC('div',{style:{width:36,height:36,background:'var(--bg2)',border:'1px solid var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,borderRadius:10}},RC('i',{className:a.icon,style:{color:'var(--red)'}})),
               RC('div',{style:{flex:1}},
                 RC('div',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},a.t),
                 RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},a.s)
@@ -812,7 +813,7 @@ function SMBApprovals() {
         return RC('div',{key:item.id,className:'ap-c'},
           RC('div',{className:'ap-h'},
             RC('div',{style:{display:'flex',alignItems:'center',gap:10}},
-              RC('span',{style:{fontSize:18}},ICONS[item.type]||'📄'),
+              RC('i',{className:ICONS[item.type]||'fa-solid fa-file',style:{fontSize:16,color:'var(--red)'}}),
               RC('div',null,
                 RC('div',{style:{fontSize:13,fontWeight:700,color:'var(--t-head)'}},item.title),
                 RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},item.type+' · '+item.plat+' · Due: '+item.due)
@@ -822,9 +823,9 @@ function SMBApprovals() {
           ),
           RC('div',{className:'ap-b'},item.body),
           !s ? RC('div',{className:'ap-a'},
-            RC('button',{className:'btn btn-ok',onClick:function(){var n=Object.assign({},st);n[item.id]='approved';setSt(n);}},'✓ Approve'),
-            RC('button',{className:'btn btn-warn',onClick:function(){var n=Object.assign({},st);n[item.id]='revision';setSt(n);}},'✎ Request Revision'),
-            RC('button',{className:'btn btn-err',onClick:function(){var n=Object.assign({},st);n[item.id]='rejected';setSt(n);}},'✕ Reject'),
+            RC('button',{className:'btn btn-ok',onClick:function(){var n=Object.assign({},st);n[item.id]='approved';setSt(n);}},RC('i',{className:'fa-solid fa-check',style:{marginRight:4}}),' Approve'),
+            RC('button',{className:'btn btn-warn',onClick:function(){var n=Object.assign({},st);n[item.id]='revision';setSt(n);}},RC('i',{className:'fa-solid fa-pen',style:{marginRight:4}}),' Request Revision'),
+            RC('button',{className:'btn btn-err',onClick:function(){var n=Object.assign({},st);n[item.id]='rejected';setSt(n);}},RC('i',{className:'fa-solid fa-xmark',style:{marginRight:4}}),' Reject'),
             RC('span',{style:{marginLeft:'auto',fontSize:11,color:'var(--t-dis)'}},'Feedback goes directly to your EIS account team')
           ) : RC('div',{className:'ap-a'},
             RC('button',{className:'btn btn-g',onClick:function(){var n=Object.assign({},st);delete n[item.id];setSt(n);}},String.fromCharCode(8629)+' Undo'),
@@ -875,7 +876,7 @@ function SMBReports() {
         RC('div',{className:'ch'},RC('div',{className:'ct'},'Report Archive')),
         [{m:'April 2025',s:94},{m:'March 2025',s:88},{m:'February 2025',s:81},{m:'January 2025',s:76}].map(function(r,i){
           return RC('div',{key:i,className:'rep-it'},
-            RC('div',{className:'rep-ico'},'📊'),
+            RC('div',{className:'rep-ico'},RC('i',{className:'fa-solid fa-chart-simple',style:{color:'var(--red)'}})),
             RC('div',{style:{flex:1}},
               RC('div',{style:{fontSize:13,fontWeight:600,color:'var(--t-head)'}},'Monthly Report — '+r.m),
               RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},'Performance score: '+r.s+'/100')
@@ -955,7 +956,7 @@ function SMBSurvey() {
     RC('div',{className:'ph'},RC('div',null,RC('div',{className:'ph-title'},'Surveys'))),
     RC('div',{className:'pc'},
       RC('div',{style:{textAlign:'center',padding:'60px 40px',background:'var(--white)',border:'1px solid var(--b1)'}},
-        RC('div',{style:{width:56,height:56,background:'var(--ok-bg)',border:'2px solid var(--ok)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,margin:'0 auto 16px'}},'✓'),
+        RC('div',{style:{width:56,height:56,background:'var(--ok-bg)',border:'2px solid var(--ok)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,margin:'0 auto 16px'}},RC('i',{className:'fa-solid fa-check',style:{color:'var(--ok)'}})),
         RC('div',{style:{fontSize:20,fontWeight:800,letterSpacing:'-.02em',marginBottom:8}},'Thank you for your feedback'),
         RC('div',{style:{fontSize:14,color:'var(--t-body)',maxWidth:400,margin:'0 auto'}},'Your response has been submitted. The EIS team reviews all feedback and will follow up if any action is needed.'),
         RC('button',{className:'btn btn-p',style:{marginTop:24},onClick:function(){setDone(false);}},'Back to Surveys')
@@ -967,7 +968,7 @@ function SMBSurvey() {
     RC('div',{className:'pc'},
       RC('div',{className:'surv',style:{borderTop:'3px solid var(--red)'}},
         RC('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:18}},
-          RC('div',{style:{width:40,height:40,background:'var(--red-bg)',border:'1px solid var(--red-bd)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}},'⭐'),
+          RC('div',{style:{width:40,height:40,background:'var(--red-bg)',border:'1px solid var(--red-bd)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}},RC('i',{className:'fa-solid fa-star',style:{color:'var(--red)'}})),
           RC('div',null,
             RC('div',{style:{fontSize:15,fontWeight:800,letterSpacing:'-.02em'}},'Monthly Satisfaction Survey'),
             RC('div',{style:{fontSize:11.5,color:'var(--t-dis)'}},'Takes 2 minutes · May 2025')
@@ -982,7 +983,7 @@ function SMBSurvey() {
         RC('div',{style:{display:'flex',justifyContent:'space-between',fontSize:10,color:'var(--t-dis)',marginBottom:20}},RC('span',null,'Not likely at all'),RC('span',null,'Extremely likely')),
         RC('div',{className:'surv-q'},'2. How would you rate the quality of content delivered this month?'),
         RC('div',{style:{display:'flex',gap:5,marginBottom:20}},
-          [1,2,3,4,5].map(function(s){return RC('span',{key:s,className:'star-r'+(stars>=s?' lit':''),onClick:function(){setStars(s);}},'★');})
+          [1,2,3,4,5].map(function(s){return RC('span',{key:s,className:'star-r'+(stars>=s?' lit':''),onClick:function(){setStars(s);}},RC('i',{className:'fa-solid fa-star'}));})
         ),
         RC('div',{className:'surv-q'},'3. Comments or suggestions for the team?'),
         RC('textarea',{className:'txta',placeholder:'What is working well? What could be improved?'}),
@@ -990,7 +991,7 @@ function SMBSurvey() {
       ),
       RC('div',{className:'surv',style:{borderTop:'3px solid var(--maroon)'}},
         RC('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:18}},
-          RC('div',{style:{width:40,height:40,background:'var(--bg2)',border:'1px solid var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}},'📋'),
+          RC('div',{style:{width:40,height:40,background:'var(--bg2)',border:'1px solid var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,borderRadius:10}},RC('i',{className:'fa-solid fa-clipboard',style:{color:'var(--red)'}})),
           RC('div',null,
             RC('div',{style:{fontSize:15,fontWeight:800,letterSpacing:'-.02em'}},'Business Information Update'),
             RC('div',{style:{fontSize:11.5,color:'var(--t-dis)'}},'Keep your profile current for better marketing results')
@@ -1103,8 +1104,8 @@ function OpsQueue() {
               ),
               RC('div',{style:{fontSize:11.5,color:'var(--t-body)'}},t.detail),
               RC('div',{style:{marginTop:4,display:'flex',gap:12}},
-                RC('span',{style:{fontSize:10,color:'var(--t-dis)'}},'👤 '+t.op),
-                RC('span',{style:{fontSize:10,color:'var(--t-dis)'}},'📅 '+t.due)
+                RC('span',{style:{fontSize:10,color:'var(--t-dis)'}},RC('i',{className:'fa-solid fa-user',style:{marginRight:3}}),' '+t.op),
+                RC('span',{style:{fontSize:10,color:'var(--t-dis)'}},RC('i',{className:'fa-solid fa-calendar',style:{marginRight:3}}),' '+t.due)
               )
             ),
             RC('div',{style:{textAlign:'right',flexShrink:0}},
@@ -1149,7 +1150,7 @@ function OpsSMBDetail() {
             RC('div',{className:'ch'},RC('div',{className:'ct'},'Active Services'),RC('button',{className:'btn btn-o',style:{fontSize:11}},'+ Add Service')),
             smb.svcs.map(function(s,i){
               return RC('div',{key:s,style:{display:'flex',alignItems:'center',gap:12,padding:'11px 16px',borderBottom:i<smb.svcs.length-1?'1px solid var(--b1)':'none'}},
-                RC('span',{style:{fontSize:18}},ICONS[s]||'⚙️'),
+                RC('i',{className:ICONS[s]||'fa-solid fa-gear',style:{fontSize:16,color:'var(--red)'}}),
                 RC('div',{style:{flex:1}},
                   RC('div',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},s),
                   RC('div',{style:{fontSize:11,color:'var(--t-dis)'}},'Next delivery: May 20')
@@ -1173,15 +1174,15 @@ function OpsSMBDetail() {
         RC('div',{className:'card'},
           RC('div',{className:'ch'},RC('div',{className:'ct'},'Activity Timeline')),
           RC('div',{className:'tl'},
-            [{e:'✓',t:'Social posts approved by client',time:'Today, 10:14 AM',done:true},
-             {e:'↑',t:'May content pack sent for approval',time:'Today, 9:00 AM',done:true},
-             {e:'✓',t:'April report dispatched',time:'May 5, 9:00 AM',done:true},
-             {e:'✓',t:'SEO meta update deployed',time:'Apr 28',done:true},
-             {e:'✓',t:'GBP optimisation completed',time:'Apr 22',done:true},
-             {e:'★',t:'Account went live',time:'Feb 14, 2025',act:true}
+            [{e:'fa-solid fa-check',t:'Social posts approved by client',time:'Today, 10:14 AM',done:true},
+             {e:'fa-solid fa-arrow-up',t:'May content pack sent for approval',time:'Today, 9:00 AM',done:true},
+             {e:'fa-solid fa-check',t:'April report dispatched',time:'May 5, 9:00 AM',done:true},
+             {e:'fa-solid fa-check',t:'SEO meta update deployed',time:'Apr 28',done:true},
+             {e:'fa-solid fa-check',t:'GBP optimisation completed',time:'Apr 22',done:true},
+             {e:'fa-solid fa-star',t:'Account went live',time:'Feb 14, 2025',act:true}
             ].map(function(e,i){
               return RC('div',{key:i,className:'tl-it'},
-                RC('div',{className:'tl-dot'+(e.done?' done':e.act?' act':'')},e.e),
+                RC('div',{className:'tl-dot'+(e.done?' done':e.act?' act':'')},RC('i',{className:e.e,style:{fontSize:10}})),
                 RC('div',null,
                   RC('div',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},e.t),
                   RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},e.time)
@@ -1234,13 +1235,13 @@ function OpsBriefs() {
 
 // ── APP ROOT ───────────────────────────────────────────────
 var SMB_NAV = [
-  {sec:'Overview',items:[{id:'dash',icon:'⊞',lbl:'Dashboard'},{id:'analytics',icon:'↗',lbl:'Analytics and Reports'}]},
-  {sec:'Services',items:[{id:'approvals',icon:'✓',lbl:'Content Approvals',badge:3},{id:'reports',icon:'≡',lbl:'Monthly Reports'}]},
-  {sec:'Communication',items:[{id:'messages',icon:'✉',lbl:'Messages',badge:2},{id:'survey',icon:'☆',lbl:'Surveys and Feedback'}]}
+  {sec:'Overview',items:[{id:'dash',icon:'fa-solid fa-border-all',lbl:'Dashboard'},{id:'analytics',icon:'fa-solid fa-arrow-trend-up',lbl:'Analytics and Reports'}]},
+  {sec:'Services',items:[{id:'approvals',icon:'fa-solid fa-circle-check',lbl:'Content Approvals',badge:3},{id:'reports',icon:'fa-solid fa-bars',lbl:'Monthly Reports'}]},
+  {sec:'Communication',items:[{id:'messages',icon:'fa-solid fa-envelope',lbl:'Messages',badge:2},{id:'survey',icon:'fa-solid fa-star',lbl:'Surveys and Feedback'}]}
 ];
 var OPS_NAV = [
-  {sec:'Operations',items:[{id:'portfolio',icon:'⊞',lbl:'SMB Portfolio'},{id:'queue',icon:'≡',lbl:'Fulfilment Queue',badge:2}]},
-  {sec:'Accounts',items:[{id:'smb-detail',icon:'◉',lbl:'Account Detail View'},{id:'briefs',icon:'✎',lbl:'Brief Management'}]}
+  {sec:'Operations',items:[{id:'portfolio',icon:'fa-solid fa-border-all',lbl:'SMB Portfolio'},{id:'queue',icon:'fa-solid fa-bars',lbl:'Fulfilment Queue',badge:2}]},
+  {sec:'Accounts',items:[{id:'smb-detail',icon:'fa-solid fa-circle-dot',lbl:'Account Detail View'},{id:'briefs',icon:'fa-solid fa-pen',lbl:'Brief Management'}]}
 ];
 var SMB_SC = {dash:SMBDash,analytics:SMBAnalytics,approvals:SMBApprovals,reports:SMBReports,messages:SMBMessages,survey:SMBSurvey};
 var OPS_SC = {portfolio:OpsPortfolio,queue:OpsQueue,'smb-detail':OpsSMBDetail,briefs:OpsBriefs};
@@ -1358,7 +1359,7 @@ function App() {
               RC('div',{className:'nav-sec'},s.sec),
               s.items.map(function(item){
                 return RC('div',{key:item.id,className:'nav-it'+(screen===item.id?' on':''),onClick:function(){setScreen(item.id);}},
-                  RC('span',{className:'ni-icon'},item.icon),
+                  RC('i',{className:item.icon+' ni-icon',style:{color:'var(--red)',width:16,textAlign:'center'}}),
                   RC('span',{className:'ni-lbl'},item.lbl),
                   item.badge&&RC('span',{className:'ni-badge'},item.badge)
                 );
