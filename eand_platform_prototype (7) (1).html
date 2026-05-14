@@ -1252,8 +1252,6 @@ function LoginScreen(props) {
   var errs = useState(''); var error = errs[0], setError = errs[1];
 
   function handleSignIn() {
-    if (!email || !pass) { setError('Please enter email and password'); return; }
-    setError('');
     props.onLogin();
   }
 
