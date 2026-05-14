@@ -501,6 +501,64 @@ body{
 
 /* ── DONUT SVG TEXT ───────────────────────────── */
 svg text{font-family:'Inter',sans-serif}
+
+/* ── LOGIN SCREEN ─────────────────────────────── */
+.login-wrap{display:flex;height:100vh;width:100vw;overflow:hidden}
+.login-left{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:32px;padding:80px 120px;background:var(--white);
+}
+.login-logo{display:flex;align-items:center;gap:12px;height:80px}
+.login-logo-icon{
+  font-size:52px;font-weight:800;font-style:italic;
+  color:var(--red);font-family:'Inter',sans-serif;
+  letter-spacing:-.04em;line-height:1;
+}
+.login-logo-sub{font-size:10px;color:var(--red);font-weight:400;margin-top:4px;font-family:'Inter',sans-serif}
+.login-logo-text{font-size:18px;font-weight:500;color:var(--t-head);font-family:'Inter',sans-serif}
+.login-welcome{font-size:32px;font-weight:300;color:var(--t-head);line-height:40px;font-family:'Inter',sans-serif}
+.login-sub{font-size:16px;font-weight:300;color:var(--t-body);line-height:24px;font-family:'Inter',sans-serif}
+.login-fields{display:flex;flex-direction:column;gap:8px;width:388px}
+.login-field-group{display:flex;flex-direction:column;gap:8px;width:100%}
+.login-label{font-size:12px;font-weight:500;color:var(--t-head);line-height:16px;font-family:'Inter',sans-serif}
+.login-input-wrap{
+  background:#FAFAFB;border-radius:4px 4px 0 0;
+  border:none;border-bottom:2px solid var(--t-head);
+  display:flex;align-items:center;height:49px;
+}
+.login-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:'Inter',sans-serif;font-size:16px;color:var(--t-head);
+  padding:16px 16px 4px;height:100%;
+}
+.login-input::placeholder{color:var(--t-dis)}
+.login-input-inner{display:flex;flex-direction:column;flex:1;padding:8px 16px;justify-content:center}
+.login-input-label{font-size:12px;color:var(--t-body);line-height:16px;font-family:'Inter',sans-serif}
+.login-forgot{
+  font-size:14px;font-weight:500;color:var(--red);cursor:pointer;
+  background:none;border:none;font-family:'Inter',sans-serif;
+}
+.login-forgot:hover{text-decoration:underline}
+.login-btn{
+  width:142px;height:52px;background:var(--midnight);color:#fff;
+  border:none;border-radius:8px;font-size:14px;font-weight:700;
+  font-family:'Inter',sans-serif;text-transform:uppercase;
+  letter-spacing:.08em;cursor:pointer;transition:background .15s;
+}
+.login-btn:hover{background:var(--midnight90)}
+.login-right{
+  flex:1;background:var(--red);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:24px;
+}
+.login-right-logo{
+  font-size:52px;font-weight:800;font-style:italic;
+  color:#fff;font-family:'Inter',sans-serif;
+  letter-spacing:-.04em;line-height:1;
+}
+.login-right-sub{font-size:10px;color:rgba(255,255,255,.7);font-weight:400;margin-top:4px;font-family:'Inter',sans-serif}
+.login-right-title{font-size:24px;font-weight:500;color:#fff;line-height:32px;font-family:'Inter',sans-serif}
+.login-right-desc{font-size:16px;font-weight:300;color:#fff;line-height:24px;font-family:'Inter',sans-serif}
+.login-error{font-size:12px;color:var(--red);margin-top:-8px;font-family:'Inter',sans-serif}
 </style>
 </head>
 <body>
@@ -1188,9 +1246,76 @@ var OPS_NAV = [
 var SMB_SC = {dash:SMBDash,analytics:SMBAnalytics,approvals:SMBApprovals,reports:SMBReports,messages:SMBMessages,survey:SMBSurvey};
 var OPS_SC = {portfolio:OpsPortfolio,queue:OpsQueue,'smb-detail':OpsSMBDetail,briefs:OpsBriefs};
 
+function LoginScreen(props) {
+  var es = useState(''); var email = es[0], setEmail = es[1];
+  var pws = useState(''); var pass = pws[0], setPass = pws[1];
+  var errs = useState(''); var error = errs[0], setError = errs[1];
+
+  function handleSignIn() {
+    if (!email || !pass) { setError('Please enter email and password'); return; }
+    setError('');
+    props.onLogin();
+  }
+
+  function handleKeyDown(e) { if (e.key === 'Enter') handleSignIn(); }
+
+  return RC('div',{className:'login-wrap'},
+    // Left Panel - Form
+    RC('div',{className:'login-left'},
+      RC('div',{className:'login-logo'},
+        RC('div',null,
+          RC('div',{className:'login-logo-icon'},'e&'),
+          RC('div',{className:'login-logo-sub'},'etisalat and')
+        ),
+        RC('div',{className:'login-logo-text'},'Request Management')
+      ),
+      RC('div',{className:'login-welcome'},'Welcome back'),
+      RC('div',{className:'login-sub'},'Sign in to your account to continue'),
+      RC('div',{className:'login-fields'},
+        RC('div',{className:'login-field-group'},
+          RC('label',{className:'login-label'},'Email address'),
+          RC('div',{className:'login-input-wrap'},
+            RC('div',{className:'login-input-inner'},
+              RC('div',{className:'login-input-label'},'Email'),
+              RC('input',{className:'login-input',type:'email',placeholder:'etisalat@etisalat.com',value:email,onChange:function(e){setEmail(e.target.value);},onKeyDown:handleKeyDown,style:{padding:0}})
+            )
+          )
+        ),
+        RC('div',{className:'login-field-group',style:{marginTop:24}},
+          RC('label',{className:'login-label'},'Password'),
+          RC('div',{className:'login-input-wrap'},
+            RC('div',{className:'login-input-inner'},
+              RC('div',{className:'login-input-label'},'Password'),
+              RC('input',{className:'login-input',type:'password',placeholder:'············',value:pass,onChange:function(e){setPass(e.target.value);},onKeyDown:handleKeyDown,style:{padding:0}})
+            )
+          )
+        )
+      ),
+      error && RC('div',{className:'login-error'},error),
+      RC('button',{className:'login-forgot'},'Forgot password?'),
+      RC('button',{className:'login-btn',onClick:handleSignIn},'SIGN IN')
+    ),
+    // Right Panel - Brand
+    RC('div',{className:'login-right'},
+      RC('div',null,
+        RC('div',{className:'login-right-logo'},'e&'),
+        RC('div',{className:'login-right-sub',style:{textAlign:'center'}},'etisalat and')
+      ),
+      RC('div',{className:'login-right-title'},'Request Management System'),
+      RC('div',{className:'login-right-desc'},'Streamline your business requests')
+    )
+  );
+}
+
 function App() {
+  var ls = useState(false); var loggedIn = ls[0], setLoggedIn = ls[1];
   var ps = useState('smb'), ss = useState('dash');
   var portal=ps[0],setPortal=ps[1], screen=ss[0],setScreen=ss[1];
+
+  if (!loggedIn) {
+    return RC(LoginScreen,{onLogin:function(){setLoggedIn(true);}});
+  }
+
   var nav = portal==='smb'?SMB_NAV:OPS_NAV;
   var screens = portal==='smb'?SMB_SC:OPS_SC;
   var Screen = screens[screen]||(portal==='smb'?SMBDash:OpsPortfolio);
