@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>e& SMB Digital Growth Platform — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   e& BRAND DESIGN SYSTEM — exact spec
+   Primary:   #E00800  (e& Red)
+   Midnight:  #191329  (e& Midnight) — nav, headings, dark bg
+   Mauves:    #631C46  (e& Mauves)  — secondary accent
+   Midnight90:#302B3F  — dark tints
+   Tertiary:  #534E5F
+   BG-Grey:   #F4F3F5  — page background
+   Text/Head: #191329
+   Text/Body: #5E5A6A
+   Text/Dis:  #BAB8BF
+   Success:   #0B7C54
+   Warning:   #FFAE00
+   Shadow:    drop-shadow #00000040, 0 0 2px 0 spread
+   Font:      Suisse Int'l → Inter (proxy)
+   Spacing:   8px base unit
+═══════════════════════════════════════════════════ */
+:root{
+  /* ── Brand primaries (Figma) ── */
+  --red:#e7000b;
+  --red-dk:#B80600;
+  --red-bg:rgba(231,0,11,.07);
+  --red-bd:rgba(231,0,11,.18);
+  --midnight:#101828;
+  --midnight90:#1f2937;
+  --mauve:#631C46;
+  --tertiary:#4a5565;
+  --white:#FFFFFF;
+  --black:#0A0A0A;
+
+  /* ── Backgrounds (Figma) ── */
+  --bg:#f9fafb;
+  --bg2:#f3f4f6;
+  --bg3:#e5e7eb;
+
+  /* ── Text (Figma) ── */
+  --t-head:#101828;
+  --t-body:#6a7282;
+  --t-dis:#9ca3af;
+  --t-white:#FFFFFF;
+
+  /* ── Borders / strokes (Figma) ── */
+  --b1:#e5e7eb;
+  --b2:#d1d5dc;
+
+  /* ── Status (Figma) ── */
+  --ok:#00a63e;    --ok-bg:rgba(0,166,62,.07);
+  --warn:#FFAE00;  --warn-bg:rgba(255,174,0,.1);
+  --err:#e7000b;   --err-bg:rgba(231,0,11,.07);
+  --info:#101828;  --info-bg:rgba(16,24,40,.06);
+
+  /* ── Shadow (Figma) ── */
+  --sh:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+  --sh-card:drop-shadow(0px 1px 3px rgba(0,0,0,0.1));
+
+  /* ── Gradient (avatar gradient from Figma) ── */
+  --grad:linear-gradient(135deg,rgb(251,44,54) 0%,rgb(231,0,11) 100%);
+  /* ── Aliases ── */
+  --t1:#101828; --t2:#6a7282; --t3:#9ca3af;
+  --beige:#f9fafb; --beige2:#f3f4f6;
+  --ok-bg:rgba(0,166,62,.07);
+  --warn:#FFAE00; --warn-bg:rgba(255,174,0,.1);
+  --b1:#e5e7eb; --b2:#d1d5dc;
+  --white:#FFFFFF;
+  --red-bg:rgba(231,0,11,.07); --red-bd:rgba(231,0,11,.18);
+  --sh:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+  --err-bg:rgba(231,0,11,.07); --err:#e7000b;
+  --ok:#00a63e;
+
+}
+
+/* ── RESET & BASE ─────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--t-body);
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  font-weight:400;
+  line-height:1.5;
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ── TOPBAR ───────────────────────────────────── */
+/* Spec: dark nav, ~160px sidebar, e& logo in red */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  height:56px;background:var(--white);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  border-bottom:1px solid var(--b1);
+}
+.tb-logo{
+  display:flex;align-items:center;
+}
+.tb-pipe{width:1px;height:18px;background:var(--b1);margin:0 14px}
+.tb-svc{
+  font-size:11px;font-weight:500;
+  color:var(--t-body);
+  letter-spacing:.04em;text-transform:uppercase;
+}
+.tb-switch{
+  display:flex;gap:2px;
+  background:var(--bg);
+  border:1px solid var(--b1);
+  border-radius:10px;padding:3px;
+}
+.tpb{
+  font-size:11px;font-weight:600;padding:5px 16px;
+  border-radius:8px;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;
+  color:var(--t-body);background:transparent;
+  transition:all .15s;letter-spacing:.02em;text-transform:uppercase;
+}
+/* Spec: Active nav item = red background, white text */
+.tpb.on{background:var(--red);color:#fff;box-shadow:0 4px 3px #ffc9c9,0 2px 2px #ffc9c9}
+.tb-badge{font-size:10px;color:var(--t-dis);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── SHELL ────────────────────────────────────── */
+.shell{display:flex;height:100vh;padding-top:56px}
+
+/* ── SIDEBAR (~160px spec) ────────────────────── */
+/* Spec: Fixed left ~160px, nav items with icons,
+   active item = red bg + white text, rounded */
+.sidebar{
+  width:256px;flex-shrink:0;
+  background:var(--white);
+  display:flex;flex-direction:column;
+  border-right:1px solid var(--b1);
+  box-shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1);
+}
+.sb-head{
+  padding:20px 16px 16px;
+  border-bottom:1px solid var(--b1);
+}
+.sb-av-row{display:flex;align-items:center;gap:10px}
+.sb-av{
+  width:36px;height:36px;
+  background:var(--grad);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;color:#fff;flex-shrink:0;
+  letter-spacing:.03em;
+}
+.sb-nm{font-size:13px;font-weight:600;color:var(--t-head);line-height:1.3}
+.sb-rl{font-size:11px;color:var(--t-body);margin-top:2px;font-weight:400}
+.sb-tier{
+  margin-top:10px;
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(231,0,11,.08);
+  border:1px solid rgba(231,0,11,.2);
+  border-radius:4px;padding:4px 9px;
+  font-size:10px;font-weight:700;color:var(--red);
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.sb-nav{flex:1;padding:10px 12px;overflow-y:auto}
+.nav-sec{
+  font-size:9px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--t-dis);
+  padding:14px 8px 6px;
+}
+/* Active nav: red bg, white text, rounded — per Figma */
+.nav-it{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:10px;
+  cursor:pointer;margin-bottom:2px;transition:all .15s;
+}
+.nav-it:hover{background:var(--bg)}
+.nav-it.on{background:var(--red);box-shadow:0 4px 3px #ffc9c9,0 2px 2px #ffc9c9}
+.nav-it.on .ni-icon{color:#fff!important}
+.nav-it.on .ni-lbl{color:#fff!important;font-weight:600}
+.ni-icon{
+  font-size:15px;color:var(--t-body);
+  width:16px;text-align:center;flex-shrink:0;
+}
+.ni-lbl{font-size:14px;font-weight:500;color:var(--tertiary);line-height:20px}
+/* Spec: Label-Bold/14 — 700, 14px, ls:10 */
+.ni-badge{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;
+  padding:2px 6px;border-radius:10px;
+  letter-spacing:.04em;
+}
+.sb-foot{
+  padding:14px 16px;
+  border-top:1px solid var(--b1);
+  font-size:10.5px;color:var(--t-body);
+  display:flex;align-items:center;gap:7px;
+}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
+
+/* ── MAIN ─────────────────────────────────────── */
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+
+/* ── PAGE HEADER ──────────────────────────────── */
+.ph{
+  background:var(--white);
+  border-bottom:1px solid var(--b1);
+  padding:16px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:20;
+}
+/* Spec: H800 = 18px/500 or H700 = 16px/700 for headings */
+.ph-title{
+  font-size:20px;font-weight:600;
+  color:var(--t-head);letter-spacing:-0.45px;line-height:28px;
+}
+.ph-sub{font-size:14px;font-weight:400;color:var(--t-body);margin-top:2px;line-height:20px;letter-spacing:-0.15px}
+.ph-r{display:flex;align-items:center;gap:8px}
+
+/* ── BUTTONS ──────────────────────────────────── */
+/* Spec: Primary CTA = #191329 Midnight bg, white text, uppercase */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:0 20px;height:40px;
+  font-size:14px;font-weight:600;
+  border-radius:10px;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .15s;
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+.btn-p{background:var(--red);color:#fff}
+.btn-p:hover{background:var(--red-dk)}
+/* Secondary = white bg, border */
+.btn-o{
+  background:var(--white);color:var(--t-head);
+  border:1.5px solid var(--b2);height:40px;
+  font-size:12px;letter-spacing:.04em;
+}
+.btn-o:hover{border-color:var(--midnight);color:var(--midnight)}
+.btn-g{background:transparent;color:var(--t-body);border:none;font-size:12px;height:40px;padding:0 12px}
+/* Status buttons */
+.btn-ok{background:var(--ok);color:#fff;height:40px;font-size:12px;letter-spacing:.04em}
+.btn-ok:hover{background:#096642}
+.btn-warn{background:var(--warn-bg);color:#8a5e00;border:1px solid rgba(255,174,0,.3);height:40px;font-size:12px;letter-spacing:.04em}
+.btn-err{background:var(--err-bg);color:var(--red);border:1px solid rgba(224,8,0,.2);height:40px;font-size:12px;letter-spacing:.04em}
+.nbell{
+  width:36px;height:36px;background:transparent;
+  border:none;border-radius:10px;
+  cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:16px;position:relative;
+}
+.nbell:hover{background:var(--bg)}
+.ndot{
+  position:absolute;top:4px;right:4px;width:16px;height:16px;
+  background:var(--red);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:500;color:#fff;
+}
+
+/* ── PAGE CONTENT ─────────────────────────────── */
+/* Spec: 24px section inner padding, 32px card padding */
+.pc{padding:24px 28px}
+
+/* ── CARDS ────────────────────────────────────── */
+/* Spec: White bg, drop-shadow #00000040 0 0 2px, rounded */
+.card{
+  background:var(--white);
+  border-radius:14px;
+  box-shadow:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+  overflow:hidden;
+}
+.ch{
+  padding:14px 20px;border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;justify-content:space-between;
+}
+/* Spec: H700 = 700, 16px, 22px lh for card titles */
+.ct{font-size:16px;font-weight:700;color:var(--t-head);letter-spacing:0;line-height:22px}
+.cs{font-size:12px;font-weight:300;color:var(--t-body);margin-top:2px;line-height:16px}
+.cb{padding:20px}
+
+/* ── STAT CARDS ───────────────────────────────── */
+.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{
+  background:var(--white);
+  border-radius:14px;
+  box-shadow:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+  padding:24px;position:relative;overflow:hidden;
+}
+.sc-top{height:3px;position:absolute;top:0;left:0;right:0;border-radius:14px 14px 0 0}
+/* H100 spec: 500, 10px for labels */
+.sc-lbl{
+  font-size:14px;font-weight:500;
+  letter-spacing:-0.15px;color:var(--t-body);margin-bottom:8px;margin-top:6px;
+  line-height:20px;
+}
+/* H3-32 spec: 400, 32px for large values */
+.sc-val{font-size:30px;font-weight:600;color:var(--t-head);letter-spacing:-.02em}
+.sc-chg{font-size:14px;margin-top:6px;font-weight:600}
+.up{color:var(--ok)}.dn{color:var(--err)}.neu{color:var(--t-body)}
+
+/* ── TAGS/BADGES ──────────────────────────────── */
+/* Spec: QUICK WIN=green, HIGH IMPACT=red, OPPORTUNITY=amber */
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;font-weight:500;padding:4px 10px;
+  border-radius:10px;
+  letter-spacing:0;white-space:nowrap;
+}
+.tag::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.t-ok{background:rgba(11,124,84,.1);color:var(--ok)}
+.t-warn{background:rgba(255,174,0,.12);color:#8a5e00}
+.t-err{background:rgba(224,8,0,.08);color:var(--red)}
+.t-red{background:rgba(224,8,0,.08);color:var(--red)}
+.t-info{background:rgba(25,19,41,.07);color:var(--midnight)}
+.t-neu{background:var(--bg2);color:var(--tertiary)}
+.t-mid{background:var(--midnight);color:#fff}
+
+/* ── TABLE ────────────────────────────────────── */
+/* Spec: alternating rows, consistent padding */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{
+  text-align:left;padding:10px 16px;
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--t-body);
+  border-bottom:2px solid var(--b1);background:var(--bg);
+  white-space:nowrap;
+}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--b1);font-size:13px;color:var(--t-body)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg)}
+.tbl td b{color:var(--t-head);font-weight:600}
+
+/* ── KV ROWS ──────────────────────────────────── */
+.kv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--b1)}
+.kv:last-child{border-bottom:none}
+.kk{font-size:12px;font-weight:300;color:var(--t-body);line-height:16px}
+.kvv{font-size:13px;font-weight:600;color:var(--t-head)}
+
+/* ── SLA / PROGRESS ───────────────────────────── */
+.sla-b{height:4px;background:var(--bg2);border-radius:2px;margin-top:5px}
+.sla-f{height:4px;border-radius:2px}
+.prog{height:4px;background:var(--bg2);border-radius:2px;margin-top:6px}
+.prog-f{height:4px;border-radius:2px}
+
+/* ── AVATAR ───────────────────────────────────── */
+.av{
+  border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;font-weight:600;color:#fff;flex-shrink:0;
+  letter-spacing:.03em;background:var(--grad);
+}
+
+/* ── SERVICE ITEMS ────────────────────────────── */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+.svc-it{
+  border:1px solid var(--b1);padding:14px;cursor:pointer;
+  transition:all .15s;background:var(--white);border-radius:14px;
+}
+/* Spec: selected card = dark gradient */
+.svc-it:hover{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+
+/* ── APPROVAL CARDS ───────────────────────────── */
+.ap-c{
+  border-radius:14px;margin-bottom:12px;
+  background:var(--white);overflow:hidden;
+  box-shadow:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+}
+.ap-h{
+  padding:13px 18px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--b1);
+  background:var(--bg);
+}
+.ap-b{
+  padding:18px 20px;border-bottom:1px solid var(--b1);
+  font-size:13px;font-weight:300;color:var(--t-body);line-height:1.7;
+  white-space:pre-wrap;font-family:'Inter',sans-serif;
+}
+.ap-a{padding:12px 18px;display:flex;gap:8px;background:var(--bg)}
+
+/* ── MESSAGES ─────────────────────────────────── */
+.msg-wrap{display:flex;flex-direction:column;gap:12px;padding:18px 20px;min-height:200px}
+.msg-b{max-width:75%;padding:10px 16px;font-size:13px;line-height:1.6;border-radius:8px}
+/* EIS messages use midnight background */
+.msg-eis{background:var(--midnight);color:#fff;align-self:flex-end;border-bottom-right-radius:2px}
+.msg-smb{background:var(--bg2);color:var(--t-head);border:1px solid var(--b1);align-self:flex-start;border-bottom-left-radius:2px}
+.msg-t{font-size:10px;color:var(--t-dis);margin-top:4px}
+.msg-inp{
+  flex:1;border:1.5px solid var(--b1);border-radius:6px;
+  padding:10px 14px;font-size:13px;font-family:'Inter',sans-serif;
+  outline:none;background:var(--white);color:var(--t-head);
+}
+.msg-inp:focus{border-color:var(--red)}
+
+/* ── NOTIFICATIONS ────────────────────────────── */
+.ni-item{display:flex;gap:12px;padding:14px 20px;border-bottom:1px solid var(--b1);cursor:pointer}
+.ni-item:hover{background:var(--bg)}
+.ni-item.unread{border-left:3px solid var(--red)}
+.ni-rdot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:4px}
+.ni-rdot.r{background:transparent}
+
+/* ── SURVEY ───────────────────────────────────── */
+.surv{
+  background:var(--white);border-radius:14px;
+  box-shadow:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+  padding:24px;margin-bottom:16px;
+}
+.surv-q{font-size:14px;font-weight:500;color:var(--t-head);margin-bottom:14px;line-height:20px}
+.nps-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.nps-b{
+  width:38px;height:38px;border-radius:6px;
+  border:1.5px solid var(--b2);background:var(--white);
+  font-size:13px;font-weight:600;color:var(--t-body);
+  cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+}
+.nps-b:hover{border-color:var(--red);color:var(--red)}
+/* Spec: selected = midnight or red */
+.nps-b.sel{background:var(--midnight);color:#fff;border-color:var(--midnight)}
+.star-r{font-size:28px;cursor:pointer;color:var(--b2);transition:color .1s}
+.star-r.lit{color:var(--warn)}
+.txta{
+  width:100%;border:1.5px solid var(--b1);border-radius:6px;
+  padding:12px 14px;font-size:13px;font-family:'Inter',sans-serif;
+  resize:vertical;min-height:80px;outline:none;
+  background:var(--white);color:var(--t-head);font-weight:300;
+}
+.txta:focus{border-color:var(--red)}
+.inp-f{
+  border:1.5px solid var(--b1);border-radius:6px;
+  padding:10px 14px;font-size:13px;font-family:'Inter',sans-serif;
+  outline:none;background:var(--white);color:var(--t-head);width:100%;
+}
+.inp-f:focus{border-color:var(--red)}
+
+/* ── TIMELINE ─────────────────────────────────── */
+.tl{padding:16px 20px}
+.tl-it{display:flex;gap:14px;padding-bottom:18px;position:relative}
+.tl-it::before{content:'';position:absolute;left:13px;top:28px;bottom:0;width:1px;background:var(--b1)}
+.tl-it:last-child::before{display:none}
+.tl-dot{
+  width:26px;height:26px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;
+  background:var(--bg2);border:2px solid var(--b2);
+}
+.tl-dot.done{background:rgba(11,124,84,.1);border-color:var(--ok);color:var(--ok)}
+.tl-dot.act{background:rgba(224,8,0,.08);border-color:var(--red);color:var(--red)}
+
+/* ── TASK ITEMS ───────────────────────────────── */
+.task-it{display:flex;align-items:flex-start;gap:12px;padding:12px 18px;border-bottom:1px solid var(--b1);cursor:pointer}
+.task-it:hover{background:var(--bg)}
+.task-it:last-child{border-bottom:none}
+.tpri{width:3px;min-height:34px;border-radius:2px;flex-shrink:0;margin-top:3px}
+
+/* ── REPORT ITEMS ─────────────────────────────── */
+.rep-it{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--b1);cursor:pointer}
+.rep-it:hover{background:var(--bg)}
+.rep-ico{
+  width:40px;height:40px;border-radius:10px;
+  background:rgba(231,0,11,.07);border:1px solid rgba(231,0,11,.15);
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+
+/* ── CHARTS ───────────────────────────────────── */
+.chart{display:flex;gap:5px;align-items:flex-end;height:80px}
+.cbar-w{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cbar{width:100%;border-radius:2px 2px 0 0;min-height:4px}
+.cbar-l{font-size:9px;color:var(--t-dis)}
+.cbar-v{font-size:10px;font-weight:700;color:var(--t-body)}
+
+/* ── LAYOUT HELPERS ───────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.side-layout{display:grid;grid-template-columns:1fr 320px;gap:16px}
+
+/* ── INFO / ALERT BOX ─────────────────────────── */
+.info-box{
+  display:flex;gap:12px;padding:14px 18px;
+  background:rgba(25,19,41,.04);
+  border-left:3px solid var(--midnight);
+  border-radius:0 6px 6px 0;
+  margin-bottom:16px;font-size:13px;
+  color:var(--t-body);line-height:1.6;
+}
+
+/* ── HEALTH STRIP ─────────────────────────────── */
+.hstrip{
+  margin-bottom:16px;padding:16px 22px;
+  background:var(--white);border-radius:14px;
+  box-shadow:0px 1px 3px 0px rgba(0,0,0,0.1),0px 1px 2px -1px rgba(0,0,0,0.1);
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+/* ── FADE TRANSITION ──────────────────────────── */
+.fade{animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── DONUT SVG TEXT ───────────────────────────── */
+svg text{font-family:'Inter',sans-serif}
+
+/* ── LOGIN SCREEN ─────────────────────────────── */
+.login-wrap{display:flex;height:100vh;width:100vw;overflow:hidden}
+.login-left{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:32px;padding:80px 120px;background:var(--white);
+}
+.login-logo{display:flex;align-items:center;gap:12px;height:80px}
+.login-logo-icon{
+  font-size:52px;font-weight:800;font-style:italic;
+  color:var(--red);font-family:'Inter',sans-serif;
+  letter-spacing:-.04em;line-height:1;
+}
+.login-logo-sub{font-size:10px;color:var(--red);font-weight:400;margin-top:4px;font-family:'Inter',sans-serif}
+.login-logo-text{font-size:18px;font-weight:500;color:var(--t-head);font-family:'Inter',sans-serif}
+.login-welcome{font-size:32px;font-weight:300;color:var(--t-head);line-height:40px;font-family:'Inter',sans-serif}
+.login-sub{font-size:16px;font-weight:300;color:var(--t-body);line-height:24px;font-family:'Inter',sans-serif}
+.login-fields{display:flex;flex-direction:column;gap:8px;width:388px}
+.login-field-group{display:flex;flex-direction:column;gap:8px;width:100%}
+.login-label{font-size:12px;font-weight:500;color:var(--t-head);line-height:16px;font-family:'Inter',sans-serif}
+.login-input-wrap{
+  background:#FAFAFB;border-radius:4px 4px 0 0;
+  border:none;border-bottom:2px solid var(--t-head);
+  display:flex;align-items:center;height:49px;
+}
+.login-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:'Inter',sans-serif;font-size:16px;color:var(--t-head);
+  padding:16px 16px 4px;height:100%;
+}
+.login-input::placeholder{color:var(--t-dis)}
+.login-input-inner{display:flex;flex-direction:column;flex:1;padding:8px 16px;justify-content:center}
+.login-input-label{font-size:12px;color:var(--t-body);line-height:16px;font-family:'Inter',sans-serif}
+.login-forgot{
+  font-size:14px;font-weight:500;color:var(--red);cursor:pointer;
+  background:none;border:none;font-family:'Inter',sans-serif;
+}
+.login-forgot:hover{text-decoration:underline}
+.login-btn{
+  width:142px;height:52px;background:var(--midnight);color:#fff;
+  border:none;border-radius:8px;font-size:14px;font-weight:700;
+  font-family:'Inter',sans-serif;text-transform:uppercase;
+  letter-spacing:.08em;cursor:pointer;transition:background .15s;
+}
+.login-btn:hover{background:var(--midnight90)}
+.login-right{
+  flex:1;background:var(--red);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:24px;
+}
+.login-right-logo{
+  font-size:52px;font-weight:800;font-style:italic;
+  color:#fff;font-family:'Inter',sans-serif;
+  letter-spacing:-.04em;line-height:1;
+}
+.login-right-sub{font-size:10px;color:rgba(255,255,255,.7);font-weight:400;margin-top:4px;font-family:'Inter',sans-serif}
+.login-right-title{font-size:24px;font-weight:500;color:#fff;line-height:32px;font-family:'Inter',sans-serif}
+.login-right-desc{font-size:16px;font-weight:300;color:#fff;line-height:24px;font-family:'Inter',sans-serif}
+.login-error{font-size:12px;color:var(--red);margin-top:-8px;font-family:'Inter',sans-serif}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var R = React;
+var RC = React.createElement;
+var useState = React.useState;
+
+// ── BRAND DATA ─────────────────────────────────────────────
+var SMBS = [
+  {id:1,nm:"Al Reem Restaurant",vert:"F&B / Restaurant",loc:"Dubai Marina",tier:"Growth",status:"active",health:94,init:"AR",col:"#E00800",svcs:["Website","GBP","Social","Analytics","SEO","Landing Page"]},
+  {id:2,nm:"Bloom Medical Clinic",vert:"Healthcare / Clinic",loc:"Abu Dhabi",tier:"Pro",status:"active",health:88,init:"BM",col:"#007A4D",svcs:["Website","GBP","Social","Analytics","SEO","Sentiment","Chatbot"]},
+  {id:3,nm:"Nour Beauty Salon",vert:"Beauty and Wellness",loc:"Sharjah",tier:"Starter",status:"active",health:100,init:"NB",col:"#00509E",svcs:["Website","GBP","Social","Analytics"]},
+  {id:4,nm:"Atlas Real Estate",vert:"Real Estate",loc:"Dubai JLT",tier:"Growth",status:"pending",health:72,init:"AT",col:"#9B6000",svcs:["Website","GBP","Analytics","Paid Ads","Landing Page"]},
+  {id:5,nm:"Pixel Tech Solutions",vert:"Professional Services",loc:"Abu Dhabi",tier:"Pro",status:"active",health:97,init:"PT",col:"#6B21A8",svcs:["Website","GBP","Social","SEO","Analytics","Email"]}
+];
+var ICONS = {Website:"fa-solid fa-globe",GBP:"fa-solid fa-location-dot",Social:"fa-solid fa-mobile-screen",Analytics:"fa-solid fa-chart-simple",SEO:"fa-solid fa-magnifying-glass","Landing Page":"fa-solid fa-bullseye","Paid Ads":"fa-solid fa-bullhorn",Sentiment:"fa-solid fa-comments",Chatbot:"fa-solid fa-robot",Email:"fa-solid fa-envelope"};
+
+// ── HELPERS ────────────────────────────────────────────────
+function el(type, props) {
+  var args = [type, props];
+  for (var i = 2; i < arguments.length; i++) args.push(arguments[i]);
+  return RC.apply(null, args);
+}
+function div(props) { return el('div', props); }
+function span(props, content) { return el('span', props, content); }
+
+function Tag(cls, label) {
+  return RC('span', {className:'tag '+cls}, label);
+}
+function StatusTag(s) {
+  var m = {active:['t-ok','Live'],pending:['t-warn','Pending'],overdue:['t-err','Overdue'],review:['t-info','In Review'],approved:['t-ok','Approved'],draft:['t-neu','Draft']};
+  var arr = m[s]||['t-neu',s];
+  return Tag(arr[0], arr[1]);
+}
+function Av(init, col, sz) {
+  sz = sz||32;
+  return RC('div',{className:'av',style:{background:col||'#E00800',width:sz,height:sz,fontSize:sz*.35,borderRadius:2}},init);
+}
+function Donut(pct, col, sz) {
+  col = col||'#E00800'; sz = sz||52;
+  var r=(sz-7)/2, c=2*Math.PI*r;
+  return RC('svg',{width:sz,height:sz},
+    RC('circle',{cx:sz/2,cy:sz/2,r:r,fill:'none',stroke:'#E8E4DC',strokeWidth:6}),
+    RC('circle',{cx:sz/2,cy:sz/2,r:r,fill:'none',stroke:col,strokeWidth:6,
+      strokeDasharray:c,strokeDashoffset:c*(1-pct/100),
+      strokeLinecap:'butt',transform:'rotate(-90 '+(sz/2)+' '+(sz/2)+')'}),
+    RC('text',{x:sz/2,y:sz/2+4,textAnchor:'middle',fontSize:11,fontWeight:800,fill:col,fontFamily:'Inter'},pct+'%')
+  );
+}
+function Bars(data, col, labels) {
+  col = col||'#E00800';
+  var mx = Math.max.apply(null,data);
+  return RC('div',{className:'chart'},
+    data.map(function(v,i){
+      return RC('div',{key:i,className:'cbar-w'},
+        RC('div',{className:'cbar-v',style:{color:i===data.length-1?col:'var(--t-dis)'}},v>999?(v/1000).toFixed(1)+'k':v),
+        RC('div',{className:'cbar',style:{height:Math.max((v/mx)*64,4),background:i===data.length-1?col:col+'33'}}),
+        labels&&RC('div',{className:'cbar-l'},labels[i])
+      );
+    })
+  );
+}
+
+// ── SMB SCREENS ────────────────────────────────────────────
+function SMBDash() {
+  var smb = SMBS[0];
+  return RC('div',{className:'fade'},
+    // Header
+    RC('div',{className:'ph'},
+      RC('div',null,
+        RC('div',{className:'ph-title'},'Welcome, Al Reem Restaurant'),
+        RC('div',{className:'ph-sub'},'Growth Plan · Dubai Marina · Last sync 2 hours ago')
+      ),
+      RC('div',{className:'ph-r'},
+        RC('div',{className:'nbell'},RC('i',{className:'fa-solid fa-bell',style:{color:'var(--tertiary)'}}),RC('div',{className:'ndot'})),
+        RC('button',{className:'btn btn-p'},'Download Report')
+      )
+    ),
+    RC('div',{className:'pc'},
+      // Health strip
+      RC('div',{className:'hstrip'},
+        RC('div',{style:{display:'flex',alignItems:'center',gap:14}},
+          Donut(94),
+          RC('div',null,
+            RC('div',{style:{fontSize:14,fontWeight:700}},'Platform Health Score'),
+            RC('div',{style:{fontSize:11.5,color:'var(--t-dis)',marginTop:2}},'All 6 services running · No issues detected')
+          )
+        ),
+        RC('div',{style:{display:'flex',gap:28}},
+          [['Website','Live','ok'],['GBP','Active','ok'],['Social','Scheduled','warn'],['Analytics','Synced','ok']].map(function(k){
+            return RC('div',{key:k[0],style:{textAlign:'center'}},
+              RC('div',{style:{fontSize:10,color:'var(--t-dis)',textTransform:'uppercase',letterSpacing:'.05em',fontWeight:700}},k[0]),
+              RC('div',{style:{fontSize:11,fontWeight:700,color:k[2]==='ok'?'var(--ok)':'#8a5e00',marginTop:3}},'● '+k[1])
+            );
+          })
+        ),
+        RC('button',{className:'btn btn-o',style:{fontSize:11}},'View All Services')
+      ),
+      // Stats
+      RC('div',{className:'sg4'},
+        [{l:'Website Visits',v:'4,820',d:'↑ 14% vs last month',c:'var(--red)'},
+         {l:'Social Reach',v:'12,400',d:'↑ 22% vs last month',c:'var(--ok)'},
+         {l:'GBP Views',v:'1,560',d:'↑ 8% vs last month',c:'var(--info)'},
+         {l:'Enquiries',v:'47',d:'↑ 31% vs last month',c:'#8a5e00'}
+        ].map(function(s){
+          return RC('div',{key:s.l,className:'sc'},
+            RC('div',{className:'sc-top',style:{background:s.c}}),
+            RC('div',{className:'sc-lbl'},s.l),
+            RC('div',{className:'sc-val'},s.v),
+            RC('div',{className:'sc-chg',style:{color:'var(--ok)'}},s.d)
+          );
+        })
+      ),
+      // Charts row
+      RC('div',{className:'two-col'},
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},
+            RC('div',null,RC('div',{className:'ct'},'Website Traffic — Last 7 Days'),RC('div',{className:'cs'},'Unique visitors per day')),
+            RC('span',{style:{fontSize:11,fontWeight:700,color:'var(--ok)'}},'↑ Trending up')
+          ),
+          RC('div',{className:'cb'},Bars([820,940,870,1120,1340,1180,1520],'#E00800',['M','T','W','T','F','S','S']))
+        ),
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},
+            RC('div',null,RC('div',{className:'ct'},'Social Reach — Last 7 Days'),RC('div',{className:'cs'},'Total impressions')),
+            RC('span',{style:{fontSize:11,fontWeight:700,color:'var(--ok)'}},'↑ Trending up')
+          ),
+          RC('div',{className:'cb'},Bars([1200,1450,1380,1790,2100,1950,2340],'#007A4D',['M','T','W','T','F','S','S']))
+        )
+      ),
+      // Services + actions
+      RC('div',{className:'side-layout'},
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Active Services'),Tag('t-red','Growth Plan')),
+          RC('div',{className:'svc-grid'},
+            smb.svcs.map(function(s){
+              return RC('div',{key:s,className:'svc-it'},
+                RC('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:7}},
+                  RC('i',{className:ICONS[s]||'fa-solid fa-gear',style:{fontSize:16,color:'var(--red)'}}),
+                  Tag('t-ok','Live')
+                ),
+                RC('div',{style:{fontSize:12,fontWeight:700,color:'var(--t-head)'}},s),
+                RC('div',{style:{fontSize:10.5,color:'var(--t-dis)',marginTop:2}},'Next delivery: May 20')
+              );
+            })
+          )
+        ),
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Action Required'),Tag('t-warn','3 items')),
+          [{icon:'fa-solid fa-circle-check',t:'Approve May social posts',s:'Due today'},
+           {icon:'fa-solid fa-chart-simple',t:'April report ready to view',s:'Delivered May 5'},
+           {icon:'fa-solid fa-star',t:'Monthly satisfaction survey',s:'2 min to complete'}
+          ].map(function(a,i){
+            return RC('div',{key:i,style:{display:'flex',alignItems:'center',gap:12,padding:'13px 16px',borderBottom:i<2?'1px solid var(--b1)':'none',cursor:'pointer'}},
+              RC('div',{style:{width:36,height:36,background:'var(--bg2)',border:'1px solid var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,borderRadius:10}},RC('i',{className:a.icon,style:{color:'var(--red)'}})),
+              RC('div',{style:{flex:1}},
+                RC('div',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},a.t),
+                RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},a.s)
+              ),
+              RC('span',{style:{fontSize:16,color:'var(--t-dis)'}},String.fromCharCode(8250))
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+function SMBAnalytics() {
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'Analytics and Performance'),RC('div',{className:'ph-sub'},'May 2025 · Reporting period: 1–13 May')),
+      RC('div',{className:'ph-r'},
+        RC('select',{style:{fontSize:12,border:'1.5px solid var(--b1)',padding:'7px 10px',fontFamily:'Inter',color:'var(--t-head)',background:'var(--white)',outline:'none'}},
+          RC('option',null,'Last 30 days'),RC('option',null,'Last 90 days'),RC('option',null,'This year')
+        ),
+        RC('button',{className:'btn btn-p'},'Download PDF Report')
+      )
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'sg4'},
+        [{l:'Website Visits',v:'4,820',d:'↑ 14%',c:'var(--red)'},
+         {l:'Social Impressions',v:'12,400',d:'↑ 22%',c:'var(--ok)'},
+         {l:'GBP Views',v:'1,560',d:'↑ 8%',c:'var(--info)'},
+         {l:'Conversion Rate',v:'3.8%',d:'↑ 0.6pp',c:'#8a5e00'}
+        ].map(function(s){
+          return RC('div',{key:s.l,className:'sc'},
+            RC('div',{className:'sc-top',style:{background:s.c}}),
+            RC('div',{className:'sc-lbl'},s.l),
+            RC('div',{className:'sc-val'},s.v),
+            RC('div',{className:'sc-chg',style:{color:'var(--ok)'}},s.d+' vs last month')
+          );
+        })
+      ),
+      RC('div',{className:'card',style:{marginBottom:14}},
+        RC('div',{className:'ch'},RC('div',{className:'ct'},'Website Traffic — Monthly Trend'),RC('div',{className:'cs'},'Unique visitors per month')),
+        RC('div',{className:'cb'},Bars([2100,2800,3200,3900,4820],'#E00800',['Jan','Feb','Mar','Apr','May']))
+      ),
+      RC('div',{className:'two-col'},
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Social Media Breakdown'),RC('div',{className:'cs'},'Reach by platform')),
+          RC('div',{className:'cb'},
+            [{p:'Instagram',r:'6,840',c:'+24%',pct:55},{p:'Facebook',r:'3,910',c:'+18%',pct:31},{p:'LinkedIn',r:'1,650',c:'+31%',pct:14}].map(function(s){
+              return RC('div',{key:s.p,style:{marginBottom:14}},
+                RC('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:4}},
+                  RC('span',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},s.p),
+                  RC('span',{style:{fontSize:12,color:'var(--t-body)'}},s.r,' ',RC('span',{style:{color:'var(--ok)',fontWeight:700}},s.c))
+                ),
+                RC('div',{className:'prog'},RC('div',{className:'prog-f',style:{width:s.pct+'%',background:'var(--red)'}}))
+              );
+            })
+          )
+        ),
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Google Business Profile'),RC('div',{className:'cs'},'Search visibility')),
+          RC('div',{className:'cb'},
+            [{k:'Profile Views',v:'1,560'},{k:'Direction Requests',v:'89'},{k:'Calls from GBP',v:'34'},{k:'Website Clicks',v:'213'},{k:'Avg. Rating',v:'4.7 / 5.0'},{k:'New Reviews (May)',v:'6'}].map(function(row){
+              return RC('div',{key:row.k,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--b1)'}},
+                RC('span',{style:{fontSize:11.5,color:'var(--t-dis)'}},row.k),
+                RC('span',{style:{fontSize:12,fontWeight:700,color:'var(--t-head)'}},row.v)
+              );
+            })
+          )
+        )
+      )
+    )
+  );
+}
+
+function SMBApprovals() {
+  var state = useState({});
+  var st = state[0], setSt = state[1];
+  var items = [
+    {id:1,type:'Social Post',plat:'Instagram',due:'Today',title:'May Week 3 — Instagram Post',body:'🍽️ A table by the window. Soft music. The kind of evening you plan around the food.\n\nOur new seasonal menu is here — crafted from locally sourced ingredients, reimagined for the Dubai Marina skyline.\n\nBook your table tonight. Link in bio.\n\n#DubaiEats #DubaiMarina #AlReem'},
+    {id:2,type:'GBP Post',plat:'Google Business',due:'Tomorrow',title:'May GBP Update — Weekend Brunch',body:'Join us this weekend for our signature brunch at Al Reem Restaurant. Available Saturday and Sunday, 10AM to 3PM. Fresh mezze, live cooking stations, and views of Dubai Marina.\n\nReservations recommended. Call +971 4 XXX XXXX or book via our website.'},
+    {id:3,type:'Email Campaign',plat:'Email Newsletter',due:'May 20',title:'Ramadan Offer — Newsletter',body:'Subject: A Special Evening Awaits — Book Your Iftar Table\n\nDear Guest,\n\nAs the season calls for gathering, we invite you to celebrate Iftar at Al Reem Restaurant. Our curated Iftar menu brings together traditional Emirati flavours and modern presentation...'}
+  ];
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'Content Approvals'),RC('div',{className:'ph-sub'},'3 items awaiting your review this cycle')),
+      RC('div',{className:'ph-r'},Tag('t-warn','3 Pending'))
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'info-box'},
+        RC('span',null,'ℹ️'),
+        RC('span',null,'Review each piece of content. ',RC('b',null,'Approve'),' to confirm for publishing · ',RC('b',null,'Request Revision'),' to send back with notes · ',RC('b',null,'Reject'),' to cancel.')
+      ),
+      items.map(function(item){
+        var s = st[item.id];
+        return RC('div',{key:item.id,className:'ap-c'},
+          RC('div',{className:'ap-h'},
+            RC('div',{style:{display:'flex',alignItems:'center',gap:10}},
+              RC('i',{className:ICONS[item.type]||'fa-solid fa-file',style:{fontSize:16,color:'var(--red)'}}),
+              RC('div',null,
+                RC('div',{style:{fontSize:13,fontWeight:700,color:'var(--t-head)'}},item.title),
+                RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},item.type+' · '+item.plat+' · Due: '+item.due)
+              )
+            ),
+            s ? StatusTag(s==='approved'?'approved':s==='revision'?'review':'overdue') : Tag('t-warn','Awaiting Review')
+          ),
+          RC('div',{className:'ap-b'},item.body),
+          !s ? RC('div',{className:'ap-a'},
+            RC('button',{className:'btn btn-ok',onClick:function(){var n=Object.assign({},st);n[item.id]='approved';setSt(n);}},RC('i',{className:'fa-solid fa-check',style:{marginRight:4}}),' Approve'),
+            RC('button',{className:'btn btn-warn',onClick:function(){var n=Object.assign({},st);n[item.id]='revision';setSt(n);}},RC('i',{className:'fa-solid fa-pen',style:{marginRight:4}}),' Request Revision'),
+            RC('button',{className:'btn btn-err',onClick:function(){var n=Object.assign({},st);n[item.id]='rejected';setSt(n);}},RC('i',{className:'fa-solid fa-xmark',style:{marginRight:4}}),' Reject'),
+            RC('span',{style:{marginLeft:'auto',fontSize:11,color:'var(--t-dis)'}},'Feedback goes directly to your EIS account team')
+          ) : RC('div',{className:'ap-a'},
+            RC('button',{className:'btn btn-g',onClick:function(){var n=Object.assign({},st);delete n[item.id];setSt(n);}},String.fromCharCode(8629)+' Undo'),
+            RC('span',{style:{fontSize:11,color:'var(--t-dis)'}},s==='approved'?'Content scheduled for publishing.':s==='revision'?'Sent back to EIS team for revision.':'Request cancelled.')
+          )
+        );
+      })
+    )
+  );
+}
+
+function SMBReports() {
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'Monthly Reports'),RC('div',{className:'ph-sub'},'Auto-generated on the 5th of each month'))
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'card',style:{marginBottom:14}},
+        RC('div',{className:'ch'},
+          RC('div',null,RC('div',{className:'ct'},'April 2025 — Performance Report'),RC('div',{className:'cs'},'Generated May 5 · Al Reem Restaurant')),
+          Tag('t-ok','Available')
+        ),
+        RC('div',{className:'cb'},
+          RC('div',{className:'two-col',style:{marginBottom:14}},
+            RC('div',null,
+              [{k:'Website Visits',v:'3,910',c:'↑ 22%'},{k:'Social Impressions',v:'10,200',c:'↑ 18%'},{k:'GBP Views',v:'1,340',c:'↑ 15%'},{k:'New Enquiries',v:'36',c:'↑ 12%'}].map(function(r){
+                return RC('div',{key:r.k,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--b1)'}},
+                  RC('span',{style:{fontSize:11.5,color:'var(--t-dis)'}},r.k),
+                  RC('div',{style:{display:'flex',gap:10,alignItems:'center'}},
+                    RC('span',{style:{fontSize:12,fontWeight:700,color:'var(--t-head)'}},r.v),
+                    RC('span',{style:{fontSize:11,fontWeight:700,color:'var(--ok)'}},r.c)
+                  )
+                );
+              })
+            ),
+            RC('div',{style:{background:'var(--bg)',border:'1px solid var(--b1)',padding:14,fontSize:12.5,color:'var(--t-body)',lineHeight:1.7}},
+              RC('div',{style:{fontSize:12,fontWeight:700,color:'var(--red)',marginBottom:6,textTransform:'uppercase',letterSpacing:'.05em'}},'Performance Commentary'),
+              'April was a strong month for Al Reem Restaurant. Website traffic continued its upward trend, with the seasonal menu landing page driving a 31% increase in table booking enquiries. GBP views grew consistently — the weekly post cadence is contributing to improved local search visibility in Dubai Marina.'
+            )
+          ),
+          RC('div',{style:{display:'flex',gap:8}},
+            RC('button',{className:'btn btn-p'},'Download PDF'),
+            RC('button',{className:'btn btn-o'},'Share Report')
+          )
+        )
+      ),
+      RC('div',{className:'card'},
+        RC('div',{className:'ch'},RC('div',{className:'ct'},'Report Archive')),
+        [{m:'April 2025',s:94},{m:'March 2025',s:88},{m:'February 2025',s:81},{m:'January 2025',s:76}].map(function(r,i){
+          return RC('div',{key:i,className:'rep-it'},
+            RC('div',{className:'rep-ico'},RC('i',{className:'fa-solid fa-chart-simple',style:{color:'var(--red)'}})),
+            RC('div',{style:{flex:1}},
+              RC('div',{style:{fontSize:13,fontWeight:600,color:'var(--t-head)'}},'Monthly Report — '+r.m),
+              RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},'Performance score: '+r.s+'/100')
+            ),
+            Tag('t-ok','Available'),
+            RC('button',{className:'btn btn-o',style:{fontSize:11,marginLeft:8}},'Download')
+          );
+        })
+      )
+    )
+  );
+}
+
+function SMBMessages() {
+  var state = useState('');
+  var msg = state[0], setMsg = state[1];
+  var mstate = useState([
+    {from:'eis',text:'Hi Al Reem team — your May social content pack is ready for review. Please check the Approvals section when you have a moment. Content is scheduled from May 18.',time:'Today, 9:41 AM'},
+    {from:'smb',text:'Thank you! Approved 2 of the 3 posts. The weekend brunch copy — could you make the tone a bit warmer? Otherwise great work.',time:'Today, 10:14 AM'},
+    {from:'eis',text:'Absolutely — we will update the brunch post and resubmit for approval by end of day today.',time:'Today, 10:22 AM'}
+  ]);
+  var msgs = mstate[0], setMsgs = mstate[1];
+  function send() {
+    if (!msg.trim()) return;
+    setMsgs(msgs.concat([{from:'smb',text:msg,time:'Just now'}]));
+    setMsg('');
+  }
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'Messages and Notifications'),RC('div',{className:'ph-sub'},'Direct communication with your EIS account team')),
+      RC('div',{className:'ph-r'},Tag('t-ok','EIS Team Online'))
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'two-col',style:{marginBottom:0}},
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Messages'),RC('div',{className:'cs'},'with EIS Account Team')),
+          RC('div',{className:'msg-wrap'},
+            msgs.map(function(m,i){
+              return RC('div',{key:i,style:{display:'flex',flexDirection:'column',alignItems:m.from==='eis'?'flex-end':'flex-start'}},
+                RC('div',{className:'msg-b '+(m.from==='eis'?'msg-eis':'msg-smb')},m.text),
+                RC('div',{className:'msg-t',style:{alignSelf:m.from==='eis'?'flex-end':'flex-start'}},m.time)
+              );
+            })
+          ),
+          RC('div',{style:{padding:'10px 16px',borderTop:'1px solid var(--b1)',display:'flex',gap:8}},
+            RC('input',{className:'msg-inp',placeholder:'Type a message...',value:msg,onChange:function(e){setMsg(e.target.value);},onKeyDown:function(e){if(e.key==='Enter')send();}}),
+            RC('button',{className:'btn btn-p',onClick:send},'Send')
+          )
+        ),
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Notifications'),Tag('t-red','3 New')),
+          [{t:'Content ready for review',b:'3 posts awaiting approval for May publishing cycle.',time:'2 hours ago',r:false},
+           {t:'April report delivered',b:'Your April performance report is ready to view and download.',time:'May 5',r:false},
+           {t:'Landing page is live',b:'Your Ramadan offer landing page is now live on alreem-restaurant.ae.',time:'Apr 28',r:false},
+           {t:'Domain renewal reminder',b:'alreem-restaurant.ae renews in 45 days. Auto-renewal is enabled.',time:'Apr 20',r:true},
+           {t:'Review response published',b:'Your response to the 5-star review from Ahmed K. is live on Google.',time:'Apr 18',r:true}
+          ].map(function(n,i){
+            return RC('div',{key:i,className:'ni-item'+(n.r?'':' unread')},
+              RC('div',{className:'ni-rdot'+(n.r?' r':'')}),
+              RC('div',{style:{flex:1}},
+                RC('div',{style:{fontSize:12.5,fontWeight:700,color:'var(--t-head)'}},n.t),
+                RC('div',{style:{fontSize:11.5,color:'var(--t-body)',marginTop:2,lineHeight:1.5}},n.b),
+                RC('div',{style:{fontSize:10,color:'var(--t-dis)',marginTop:3}},n.time)
+              )
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+function SMBSurvey() {
+  var ns = useState(null), stars_s = useState(0), done_s = useState(false);
+  var nps=ns[0],setNps=ns[1], stars=stars_s[0],setStars=stars_s[1], done=done_s[0],setDone=done_s[1];
+  if (done) return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},RC('div',null,RC('div',{className:'ph-title'},'Surveys'))),
+    RC('div',{className:'pc'},
+      RC('div',{style:{textAlign:'center',padding:'60px 40px',background:'var(--white)',border:'1px solid var(--b1)'}},
+        RC('div',{style:{width:56,height:56,background:'var(--ok-bg)',border:'2px solid var(--ok)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,margin:'0 auto 16px'}},RC('i',{className:'fa-solid fa-check',style:{color:'var(--ok)'}})),
+        RC('div',{style:{fontSize:20,fontWeight:800,letterSpacing:'-.02em',marginBottom:8}},'Thank you for your feedback'),
+        RC('div',{style:{fontSize:14,color:'var(--t-body)',maxWidth:400,margin:'0 auto'}},'Your response has been submitted. The EIS team reviews all feedback and will follow up if any action is needed.'),
+        RC('button',{className:'btn btn-p',style:{marginTop:24},onClick:function(){setDone(false);}},'Back to Surveys')
+      )
+    )
+  );
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},RC('div',null,RC('div',{className:'ph-title'},'Surveys'),RC('div',{className:'ph-sub'},'Share feedback and keep your business information up to date'))),
+    RC('div',{className:'pc'},
+      RC('div',{className:'surv',style:{borderTop:'3px solid var(--red)'}},
+        RC('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:18}},
+          RC('div',{style:{width:40,height:40,background:'var(--red-bg)',border:'1px solid var(--red-bd)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}},RC('i',{className:'fa-solid fa-star',style:{color:'var(--red)'}})),
+          RC('div',null,
+            RC('div',{style:{fontSize:15,fontWeight:800,letterSpacing:'-.02em'}},'Monthly Satisfaction Survey'),
+            RC('div',{style:{fontSize:11.5,color:'var(--t-dis)'}},'Takes 2 minutes · May 2025')
+          )
+        ),
+        RC('div',{className:'surv-q'},'1. How likely are you to recommend e& Digital Services to another business owner?'),
+        RC('div',{className:'nps-row'},
+          [0,1,2,3,4,5,6,7,8,9,10].map(function(n){
+            return RC('button',{key:n,className:'nps-b'+(nps===n?' sel':''),onClick:function(){setNps(n);}},n);
+          })
+        ),
+        RC('div',{style:{display:'flex',justifyContent:'space-between',fontSize:10,color:'var(--t-dis)',marginBottom:20}},RC('span',null,'Not likely at all'),RC('span',null,'Extremely likely')),
+        RC('div',{className:'surv-q'},'2. How would you rate the quality of content delivered this month?'),
+        RC('div',{style:{display:'flex',gap:5,marginBottom:20}},
+          [1,2,3,4,5].map(function(s){return RC('span',{key:s,className:'star-r'+(stars>=s?' lit':''),onClick:function(){setStars(s);}},RC('i',{className:'fa-solid fa-star'}));})
+        ),
+        RC('div',{className:'surv-q'},'3. Comments or suggestions for the team?'),
+        RC('textarea',{className:'txta',placeholder:'What is working well? What could be improved?'}),
+        RC('button',{className:'btn btn-p',onClick:function(){setDone(true);}},'Submit Feedback')
+      ),
+      RC('div',{className:'surv',style:{borderTop:'3px solid var(--maroon)'}},
+        RC('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:18}},
+          RC('div',{style:{width:40,height:40,background:'var(--bg2)',border:'1px solid var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,borderRadius:10}},RC('i',{className:'fa-solid fa-clipboard',style:{color:'var(--red)'}})),
+          RC('div',null,
+            RC('div',{style:{fontSize:15,fontWeight:800,letterSpacing:'-.02em'}},'Business Information Update'),
+            RC('div',{style:{fontSize:11.5,color:'var(--t-dis)'}},'Keep your profile current for better marketing results')
+          )
+        ),
+        RC('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:16}},
+          [['Business name','Al Reem Restaurant'],['Primary location','Dubai Marina, Dubai'],['Weekday hours','12:00 PM – 11:00 PM'],['Weekend hours','10:00 AM – 12:00 AM'],['Phone number','+971 4 XXX XXXX'],['Website URL','alreem-restaurant.ae']].map(function(f,i){
+            return RC('div',{key:i},
+              RC('label',{style:{fontSize:11,fontWeight:700,color:'var(--t-dis)',display:'block',marginBottom:5,textTransform:'uppercase',letterSpacing:'.05em'}},f[0]),
+              RC('input',{className:'inp-f',defaultValue:f[1]})
+            );
+          })
+        ),
+        RC('div',{className:'surv-q'},'Any promotions or special offers this month?'),
+        RC('textarea',{className:'txta',style:{marginBottom:14},placeholder:'e.g. Weekend brunch 20% off, new menu launch, Ramadan Iftar offer...'}),
+        RC('button',{className:'btn btn-p'},'Update Business Info')
+      )
+    )
+  );
+}
+
+// ── OPERATOR SCREENS ───────────────────────────────────────
+function OpsPortfolio() {
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'SMB Portfolio'),RC('div',{className:'ph-sub'},'5 active accounts · 28 services running')),
+      RC('div',{className:'ph-r'},
+        RC('input',{placeholder:'Search accounts...',style:{border:'1.5px solid var(--b1)',padding:'7px 12px',fontSize:12,width:190,fontFamily:'Inter',color:'var(--t-head)',background:'var(--white)',outline:'none'}}),
+        RC('button',{className:'btn btn-p'},'+ Add Account')
+      )
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'sg4'},
+        [{l:'Total Accounts',v:'5',c:'var(--red)'},{l:'Active Services',v:'28',c:'var(--ok)'},{l:'Pending Tasks',v:'7',c:'#8a5e00'},{l:'Avg SLA Score',v:'90%',c:'var(--info)'}].map(function(s){
+          return RC('div',{key:s.l,className:'sc'},
+            RC('div',{className:'sc-top',style:{background:s.c}}),
+            RC('div',{className:'sc-lbl'},s.l),
+            RC('div',{className:'sc-val'},s.v)
+          );
+        })
+      ),
+      RC('div',{className:'card'},
+        RC('div',{className:'ch'},
+          RC('div',{className:'ct'},'All Accounts'),
+          RC('div',{style:{display:'flex',gap:6}},
+            ['All','Pro','Growth','Starter'].map(function(f){return RC('button',{key:f,className:'btn btn-o',style:{fontSize:11,padding:'4px 10px'}},f);})
+          )
+        ),
+        RC('table',{className:'tbl'},
+          RC('thead',null,RC('tr',null,['Account','Vertical','Tier','Services','SLA Health','Status','Actions'].map(function(h){return RC('th',{key:h},h);}))),
+          RC('tbody',null,
+            SMBS.map(function(s){
+              return RC('tr',{key:s.id},
+                RC('td',null,RC('div',{style:{display:'flex',alignItems:'center',gap:10}},Av(s.init,s.col),RC('div',null,RC('b',{style:{display:'block',fontSize:13}},s.nm),RC('span',{style:{fontSize:11,color:'var(--t-dis)'}},s.loc)))),
+                RC('td',null,s.vert),
+                RC('td',null,Tag(s.tier==='Pro'?'t-red':s.tier==='Growth'?'t-info':'t-neu',s.tier)),
+                RC('td',null,RC('b',null,s.svcs.length),' active'),
+                RC('td',null,
+                  RC('div',{style:{fontSize:12,fontWeight:700,color:s.health>=90?'var(--ok)':s.health>=75?'#8a5e00':'var(--err)'}},s.health+'%'),
+                  RC('div',{className:'sla-b'},RC('div',{className:'sla-f',style:{width:s.health+'%',background:s.health>=90?'var(--ok)':s.health>=75?'#8a5e00':'var(--err)'}}))
+                ),
+                RC('td',null,StatusTag(s.status)),
+                RC('td',null,RC('div',{style:{display:'flex',gap:6}},RC('button',{className:'btn btn-o',style:{fontSize:11}},'View'),RC('button',{className:'btn btn-p',style:{fontSize:11}},'Tasks')))
+              );
+            })
+          )
+        )
+      )
+    )
+  );
+}
+
+function OpsQueue() {
+  var tasks = [
+    {si:0,type:'Content Approval',detail:'Review social post revisions from client feedback — overdue',op:'Sara',due:'Today',sla:'2 hrs',pri:'high'},
+    {si:3,type:'Brief Validation',detail:'New campaign brief submitted — validate assets before production',op:'Sara',due:'Today',sla:'4 hrs',pri:'high'},
+    {si:1,type:'Monthly Report',detail:'Generate and dispatch May performance report',op:'Unassigned',due:'May 15',sla:'On track',pri:'med'},
+    {si:2,type:'GBP Post',detail:'Publish May Week 3 GBP update post',op:'Sara',due:'May 16',sla:'On track',pri:'med'},
+    {si:4,type:'SEO Audit',detail:'Quarterly on-page SEO review and keyword refresh',op:'Unassigned',due:'May 20',sla:'On track',pri:'low'},
+    {si:0,type:'Domain Renewal',detail:'Confirm auto-renewal of alreem-restaurant.ae',op:'Sara',due:'May 25',sla:'On track',pri:'low'},
+    {si:3,type:'Paid Ads Review',detail:'Weekly campaign performance check and bid adjustment',op:'Unassigned',due:'May 21',sla:'On track',pri:'low'}
+  ];
+  var priCol = {high:'var(--err)',med:'#8a5e00',low:'var(--ok)'};
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'Fulfilment Queue'),RC('div',{className:'ph-sub'},'7 open tasks · 2 high priority · 2 due today')),
+      RC('div',{className:'ph-r'},RC('button',{className:'btn btn-p'},'+ New Task'))
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'sg4'},
+        [{l:'Total Tasks',v:'7',c:'var(--red)'},{l:'High Priority',v:'2',c:'#8a5e00'},{l:'Assigned to Me',v:'5',c:'var(--info)'},{l:'Due Today',v:'2',c:'var(--ok)'}].map(function(s){
+          return RC('div',{key:s.l,className:'sc',style:{padding:'14px 16px'}},
+            RC('div',{className:'sc-top',style:{background:s.c}}),
+            RC('div',{className:'sc-lbl'},s.l),
+            RC('div',{className:'sc-val'},s.v)
+          );
+        })
+      ),
+      RC('div',{className:'card'},
+        RC('div',{className:'ch'},RC('div',{className:'ct'},'Active Tasks — All Accounts')),
+        tasks.map(function(t,i){
+          var smb = SMBS[t.si];
+          return RC('div',{key:i,className:'task-it'},
+            RC('div',{className:'tpri',style:{background:priCol[t.pri]}}),
+            Av(smb.init,smb.col),
+            RC('div',{style:{flex:1,minWidth:0}},
+              RC('div',{style:{display:'flex',alignItems:'center',gap:8,marginBottom:2}},
+                RC('div',{style:{fontSize:12.5,fontWeight:700,color:'var(--t-head)'}},t.type),
+                RC('span',{style:{fontSize:11,color:'var(--t-dis)'}},smb.nm)
+              ),
+              RC('div',{style:{fontSize:11.5,color:'var(--t-body)'}},t.detail),
+              RC('div',{style:{marginTop:4,display:'flex',gap:12}},
+                RC('span',{style:{fontSize:10,color:'var(--t-dis)'}},RC('i',{className:'fa-solid fa-user',style:{marginRight:3}}),' '+t.op),
+                RC('span',{style:{fontSize:10,color:'var(--t-dis)'}},RC('i',{className:'fa-solid fa-calendar',style:{marginRight:3}}),' '+t.due)
+              )
+            ),
+            RC('div',{style:{textAlign:'right',flexShrink:0}},
+              RC('div',{style:{fontSize:11,fontWeight:700,color:t.pri==='high'?'var(--err)':'var(--t-dis)'}},t.sla),
+              RC('div',{style:{display:'flex',gap:5,marginTop:6,justifyContent:'flex-end'}},
+                RC('button',{className:'btn btn-o',style:{fontSize:10,padding:'3px 8px'}},'Assign'),
+                RC('button',{className:'btn btn-p',style:{fontSize:10,padding:'3px 8px'}},'Complete')
+              )
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+function OpsSMBDetail() {
+  var smb = SMBS[1];
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,
+        RC('div',{style:{display:'flex',alignItems:'center',gap:12}},
+          Av(smb.init,smb.col,38),
+          RC('div',null,RC('div',{className:'ph-title'},smb.nm),RC('div',{className:'ph-sub'},smb.vert+' · '+smb.loc+' · '+smb.tier+' Plan'))
+        )
+      ),
+      RC('div',{className:'ph-r'},StatusTag(smb.status),RC('button',{className:'btn btn-o'},'Edit Account'),RC('button',{className:'btn btn-p'},'+ Add Task'))
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'sg4'},
+        [{l:'SLA Health',v:smb.health+'%',c:'var(--ok)'},{l:'Active Services',v:smb.svcs.length,c:'var(--red)'},{l:'Open Tasks',v:'2',c:'#8a5e00'},{l:'Pending Approval',v:'1',c:'var(--info)'}].map(function(s){
+          return RC('div',{key:s.l,className:'sc',style:{padding:'14px 16px'}},
+            RC('div',{className:'sc-top',style:{background:s.c}}),
+            RC('div',{className:'sc-lbl'},s.l),
+            RC('div',{className:'sc-val'},s.v)
+          );
+        })
+      ),
+      RC('div',{className:'side-layout'},
+        RC('div',{style:{display:'flex',flexDirection:'column',gap:14}},
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},RC('div',{className:'ct'},'Active Services'),RC('button',{className:'btn btn-o',style:{fontSize:11}},'+ Add Service')),
+            smb.svcs.map(function(s,i){
+              return RC('div',{key:s,style:{display:'flex',alignItems:'center',gap:12,padding:'11px 16px',borderBottom:i<smb.svcs.length-1?'1px solid var(--b1)':'none'}},
+                RC('i',{className:ICONS[s]||'fa-solid fa-gear',style:{fontSize:16,color:'var(--red)'}}),
+                RC('div',{style:{flex:1}},
+                  RC('div',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},s),
+                  RC('div',{style:{fontSize:11,color:'var(--t-dis)'}},'Next delivery: May 20')
+                ),
+                StatusTag('active')
+              );
+            })
+          ),
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},RC('div',{className:'ct'},'Account Details')),
+            RC('div',{className:'cb'},
+              [{k:'Plan tier',v:'Pro'},{k:'Active since',v:'February 2025'},{k:'Billing',v:'Monthly via e& BSS'},{k:'EIS operator',v:'Sara Al Mansoori'},{k:'SMB contact',v:'Dr. Ahmed Al Farsi'},{k:'Domain',v:'bloomclinic.ae'}].map(function(r){
+                return RC('div',{key:r.k,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--b1)'}},
+                  RC('span',{style:{fontSize:11.5,color:'var(--t-dis)'}},r.k),
+                  RC('span',{style:{fontSize:12,fontWeight:700,color:'var(--t-head)'}},r.v)
+                );
+              })
+            )
+          )
+        ),
+        RC('div',{className:'card'},
+          RC('div',{className:'ch'},RC('div',{className:'ct'},'Activity Timeline')),
+          RC('div',{className:'tl'},
+            [{e:'fa-solid fa-check',t:'Social posts approved by client',time:'Today, 10:14 AM',done:true},
+             {e:'fa-solid fa-arrow-up',t:'May content pack sent for approval',time:'Today, 9:00 AM',done:true},
+             {e:'fa-solid fa-check',t:'April report dispatched',time:'May 5, 9:00 AM',done:true},
+             {e:'fa-solid fa-check',t:'SEO meta update deployed',time:'Apr 28',done:true},
+             {e:'fa-solid fa-check',t:'GBP optimisation completed',time:'Apr 22',done:true},
+             {e:'fa-solid fa-star',t:'Account went live',time:'Feb 14, 2025',act:true}
+            ].map(function(e,i){
+              return RC('div',{key:i,className:'tl-it'},
+                RC('div',{className:'tl-dot'+(e.done?' done':e.act?' act':'')},RC('i',{className:e.e,style:{fontSize:10}})),
+                RC('div',null,
+                  RC('div',{style:{fontSize:12.5,fontWeight:600,color:'var(--t-head)'}},e.t),
+                  RC('div',{style:{fontSize:11,color:'var(--t-dis)',marginTop:1}},e.time)
+                )
+              );
+            })
+          )
+        )
+      )
+    )
+  );
+}
+
+function OpsBriefs() {
+  return RC('div',{className:'fade'},
+    RC('div',{className:'ph'},
+      RC('div',null,RC('div',{className:'ph-title'},'Brief Management'),RC('div',{className:'ph-sub'},'Active briefs and request tracking across all accounts')),
+      RC('div',{className:'ph-r'},RC('button',{className:'btn btn-o'},'Export'),RC('button',{className:'btn btn-p'},'+ New Brief'))
+    ),
+    RC('div',{className:'pc'},
+      RC('div',{className:'card'},
+        RC('div',{className:'ch'},RC('div',{className:'ct'},'Active Briefs'),Tag('t-warn','6 Active')),
+        RC('table',{className:'tbl'},
+          RC('thead',null,RC('tr',null,['Brief','Account','Service','Status','SLA','Operator','Actions'].map(function(h){return RC('th',{key:h},h);}))),
+          RC('tbody',null,
+            [{b:'May Social Pack — Week 3',si:0,svc:'Social Content',st:'review',sla:'Due today',op:'Sara'},
+             {b:'Ramadan Campaign Brief',si:0,svc:'Paid Ads',st:'draft',sla:'Due May 18',op:'Unassigned'},
+             {b:'New Patient Acquisition',si:1,svc:'Landing Page',st:'approved',sla:'Complete',op:'Sara'},
+             {b:'Hair Treatment Promotion',si:2,svc:'Social Content',st:'active',sla:'Due May 20',op:'Sara'},
+             {b:'Q2 Property Listings',si:3,svc:'SEO',st:'draft',sla:'Due May 22',op:'Unassigned'},
+             {b:'SaaS Features Email',si:4,svc:'Email Campaign',st:'active',sla:'Due May 19',op:'Sara'}
+            ].map(function(r,i){
+              var smb=SMBS[r.si];
+              return RC('tr',{key:i},
+                RC('td',null,RC('b',null,r.b)),
+                RC('td',null,RC('div',{style:{display:'flex',alignItems:'center',gap:8}},Av(smb.init,smb.col,24),smb.nm)),
+                RC('td',null,r.svc),
+                RC('td',null,StatusTag(r.st)),
+                RC('td',null,RC('span',{style:{fontSize:11,fontWeight:700,color:r.sla.includes('today')?'var(--err)':'var(--t-body)'}},r.sla)),
+                RC('td',null,r.op),
+                RC('td',null,RC('div',{style:{display:'flex',gap:5}},RC('button',{className:'btn btn-o',style:{fontSize:11}},'View'),RC('button',{className:'btn btn-p',style:{fontSize:11}},'Update')))
+              );
+            })
+          )
+        )
+      )
+    )
+  );
+}
+
+// ── APP ROOT ───────────────────────────────────────────────
+var SMB_NAV = [
+  {sec:'Overview',items:[{id:'dash',icon:'fa-solid fa-border-all',lbl:'Dashboard'},{id:'analytics',icon:'fa-solid fa-arrow-trend-up',lbl:'Analytics and Reports'}]},
+  {sec:'Services',items:[{id:'approvals',icon:'fa-solid fa-circle-check',lbl:'Content Approvals',badge:3},{id:'reports',icon:'fa-solid fa-bars',lbl:'Monthly Reports'}]},
+  {sec:'Communication',items:[{id:'messages',icon:'fa-solid fa-envelope',lbl:'Messages',badge:2},{id:'survey',icon:'fa-solid fa-star',lbl:'Surveys and Feedback'}]}
+];
+var OPS_NAV = [
+  {sec:'Operations',items:[{id:'portfolio',icon:'fa-solid fa-border-all',lbl:'SMB Portfolio'},{id:'queue',icon:'fa-solid fa-bars',lbl:'Fulfilment Queue',badge:2}]},
+  {sec:'Accounts',items:[{id:'smb-detail',icon:'fa-solid fa-circle-dot',lbl:'Account Detail View'},{id:'briefs',icon:'fa-solid fa-pen',lbl:'Brief Management'}]}
+];
+var SMB_SC = {dash:SMBDash,analytics:SMBAnalytics,approvals:SMBApprovals,reports:SMBReports,messages:SMBMessages,survey:SMBSurvey};
+var OPS_SC = {portfolio:OpsPortfolio,queue:OpsQueue,'smb-detail':OpsSMBDetail,briefs:OpsBriefs};
+
+// ── VERTICAL & PACKAGE DATA ────────────────────────────────
+var VERTICALS = [
+  {name:'F&B / Restaurant',      count:12, prev:10, color:'#E00800'},
+  {name:'Healthcare / Clinic',   count:8,  prev:7,  color:'#007A4D'},
+  {name:'Beauty and Wellness',   count:7,  prev:8,  color:'#9B6000'},
+  {name:'Real Estate',           count:6,  prev:4,  color:'#00509E'},
+  {name:'Professional Services', count:9,  prev:9,  color:'#6B21A8'},
+  {name:'Retail & E-commerce',   count:5,  prev:3,  color:'#0F766E'},
+  {name:'Automotive Services',   count:3,  prev:2,  color:'#B45309'},
+];
+var TOTAL_SMBS = VERTICALS.reduce(function(a,v){return a+v.count;},0);
+var PACKAGES = [
+  {tier:'Pro',     count:8,  prev:5,  price:980,  color:'var(--red)'},
+  {tier:'Growth',  count:22, prev:19, price:350,  color:'#00509E'},
+  {tier:'Starter', count:20, prev:18, price:250,  color:'var(--tertiary)'},
+];
+var CHURN_DATA = [
+  {month:'Dec',churned:1,activated:3},{month:'Jan',churned:2,activated:5},
+  {month:'Feb',churned:1,activated:6},{month:'Mar',churned:2,activated:7},
+  {month:'Apr',churned:3,activated:4},{month:'May',churned:1,activated:4},
+];
+var CHURN_CLIENTS = [
+  {nm:'Gulf Plate Restaurant',vert:'F&B / Restaurant',tier:'Starter',reason:'Budget constraints',date:'May 2'},
+  {nm:'AlMasa Physiotherapy',vert:'Healthcare / Clinic',tier:'Growth',reason:'Service dissatisfaction',date:'Apr 28'},
+  {nm:'Dune Motors',vert:'Automotive Services',tier:'Starter',reason:'Competitor offer',date:'Apr 14'},
+];
+
+// ── E& ACCOUNT MANAGER SCREEN ─────────────────────────────
+function AcctMgrOverview() {
+  var activeTab = React.useState('overview');
+  var tab = activeTab[0]; var setTab = activeTab[1];
+  var totalMRR = PACKAGES.reduce(function(a,p){return a+p.count*p.price;},0);
+  var prevMRR  = PACKAGES.reduce(function(a,p){return a+p.prev*p.price;},0);
+  var totalPrev = PACKAGES.reduce(function(a,p){return a+p.prev;},0);
+  var churnCount = CHURN_CLIENTS.length;
+  var churnRate = ((churnCount / totalPrev)*100).toFixed(1);
+  var netNew = TOTAL_SMBS - totalPrev;
+
+  return RC('div',{className:'fade'},
+    // Page header
+    RC('div',{className:'ph'},
+      RC('div',null,
+        RC('div',{className:'ph-title'},'Portfolio Overview — e& Account Manager'),
+        RC('div',{className:'ph-sub'},'Read-only · May 2025 · Aggregate portfolio metrics only')
+      ),
+      RC('div',{className:'ph-r'},
+        RC('div',{style:{display:'flex',gap:4,background:'var(--bg2)',border:'1px solid var(--b1)',borderRadius:2,padding:3}},
+          ['overview','packages','churn','verticals'].map(function(t){
+            return RC('button',{key:t,onClick:function(){setTab(t);},style:{
+              padding:'5px 14px',border:'none',borderRadius:2,cursor:'pointer',
+              fontSize:11,fontWeight:700,fontFamily:'Inter',letterSpacing:'.02em',
+              textTransform:'capitalize',
+              background:tab===t?'var(--midnight)':'transparent',
+              color:tab===t?'#fff':'var(--tertiary)',
+              transition:'all .12s'
+            }},t.charAt(0).toUpperCase()+t.slice(1));
+          })
+        ),
+        RC('div',{style:{width:1,height:24,background:'var(--b1)',margin:'0 4px'}}),
+        RC('button',{className:'btn btn-o',style:{fontSize:11}},RC('i',{className:'fa-solid fa-download',style:{marginRight:6}}),'Export CSV')
+      )
+    ),
+
+    RC('div',{className:'pc'},
+
+      // ── TOP KPI STRIP ──────────────────────────────────
+      RC('div',{className:'sg4'},
+        [
+          {l:'Active SMBs',v:TOTAL_SMBS,note:'+'+(TOTAL_SMBS-totalPrev)+' vs last month',c:'var(--red)'},
+          {l:'Est. Monthly Revenue',v:'AED '+totalMRR.toLocaleString(),note:'Gross, before rev share',c:'#007A4D'},
+          {l:'Churn Rate (MTD)',v:churnRate+'%',note:churnCount+' clients left in May',c:'#9B6000'},
+          {l:'Net New This Month',v:(netNew>0?'+':'')+netNew,note:'vs last month',c:netNew>=0?'#00509E':'var(--red)'},
+        ].map(function(s,i){
+          return RC('div',{key:i,className:'sc'},
+            RC('div',{className:'sc-top',style:{background:s.c}}),
+            RC('div',{className:'sc-lbl'},s.l),
+            RC('div',{className:'sc-val',style:{fontSize:22}},s.v),
+            RC('div',{className:'sc-chg',style:{color:'var(--tertiary)',fontSize:10.5,marginTop:3}},s.note)
+          );
+        })
+      ),
+
+      // ── TAB: OVERVIEW ────────────────────────────────
+      tab==='overview' && RC('div',{className:'fade'},
+        RC('div',{className:'two-col',style:{marginBottom:14}},
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},
+              RC('div',null,
+                RC('div',{className:'ct'},'Active Client Accounts'),
+                RC('div',{className:'cs'},'Portfolio-level view · Ordered by onboarding date')
+              ),
+              Tag('t-ok',TOTAL_SMBS+' Active')
+            ),
+            RC('div',{style:{overflowX:'auto'}},
+              RC('table',{className:'tbl'},
+                RC('thead',null,RC('tr',null,
+                  ['Account','Vertical','Package','Status','Since'].map(function(h){return RC('th',{key:h},h);})
+                )),
+                RC('tbody',null,
+                  [
+                    {nm:'Al Reem Restaurant',v:'F&B / Restaurant',tier:'Growth',since:'Feb 2025'},
+                    {nm:'Bloom Medical Clinic',v:'Healthcare / Clinic',tier:'Pro',since:'Feb 2025'},
+                    {nm:'Nour Beauty Salon',v:'Beauty and Wellness',tier:'Starter',since:'Mar 2025'},
+                    {nm:'Atlas Real Estate',v:'Real Estate',tier:'Growth',since:'Mar 2025'},
+                    {nm:'Pixel Tech Solutions',v:'Professional Services',tier:'Pro',since:'Jan 2025'},
+                    {nm:'Sapphire Retail',v:'Retail & E-commerce',tier:'Growth',since:'Apr 2025'},
+                    {nm:'Gulf Cuts Barbershop',v:'Beauty and Wellness',tier:'Starter',since:'Apr 2025'},
+                    {nm:'Emirates Auto Service',v:'Automotive Services',tier:'Starter',since:'Apr 2025'},
+                    {nm:'AlNoor Pharmacy',v:'Healthcare / Clinic',tier:'Growth',since:'May 2025'},
+                    {nm:'Vista Properties',v:'Real Estate',tier:'Pro',since:'May 2025'},
+                  ].map(function(r,i){
+                    var tierColor = r.tier==='Pro'?'t-red':r.tier==='Growth'?'t-info':'t-neu';
+                    return RC('tr',{key:i},
+                      RC('td',null,RC('b',null,r.nm)),
+                      RC('td',null,RC('span',{style:{fontSize:11.5,color:'var(--tertiary)'}},r.v)),
+                      RC('td',null,Tag(tierColor,r.tier)),
+                      RC('td',null,Tag('t-ok','Active')),
+                      RC('td',null,RC('span',{style:{fontSize:11.5,color:'var(--tertiary)'}},r.since))
+                    );
+                  })
+                )
+              )
+            ),
+            RC('div',{style:{padding:'10px 16px',borderTop:'1px solid var(--b1)',display:'flex',justifyContent:'space-between',alignItems:'center'}},
+              RC('span',{style:{fontSize:11,color:'var(--tertiary)'}},'Showing 10 of '+TOTAL_SMBS+' active accounts'),
+              RC('button',{className:'btn btn-o',style:{fontSize:11}},'View All →')
+            )
+          ),
+          RC('div',{style:{display:'flex',flexDirection:'column',gap:14}},
+            RC('div',{className:'card'},
+              RC('div',{className:'ch'},
+                RC('div',null,
+                  RC('div',{className:'ct'},'Package Distribution'),
+                  RC('div',{className:'cs'},'Across '+TOTAL_SMBS+' active accounts')
+                )
+              ),
+              RC('div',{className:'cb'},
+                PACKAGES.map(function(p,i){
+                  var pct = Math.round((p.count/TOTAL_SMBS)*100);
+                  var delta = p.count - p.prev;
+                  return RC('div',{key:i,style:{marginBottom:i<PACKAGES.length-1?16:0}},
+                    RC('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:4}},
+                      RC('span',{style:{fontSize:13,fontWeight:700,color:'var(--midnight)'}},p.tier),
+                      RC('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                        RC('span',{style:{fontSize:18,fontWeight:800,letterSpacing:'-.03em',color:'var(--midnight)'}},p.count),
+                        RC('span',{style:{fontSize:11,color:'var(--tertiary)'}},'('+pct+'%)'),
+                        RC('span',{style:{fontSize:11,fontWeight:700,color:delta>=0?'#007A4D':'var(--red)'}},(delta>=0?'↑ +':'↓ ')+Math.abs(delta))
+                      )
+                    ),
+                    RC('div',{style:{height:8,background:'var(--bg2)',borderRadius:1}},
+                      RC('div',{style:{width:pct+'%',height:'100%',background:p.color,borderRadius:1}})
+                    ),
+                    RC('div',{style:{fontSize:10.5,color:'var(--tertiary)',marginTop:3}},'AED '+p.price+'/mo per SMB')
+                  );
+                })
+              )
+            ),
+            RC('div',{className:'card'},
+              RC('div',{className:'ch'},RC('div',{className:'ct'},'Platform SLA — May 2025')),
+              RC('div',{className:'cb'},
+                [
+                  {k:'Platform availability',v:'99.7%',good:true},
+                  {k:'Avg. SMB health score',v:'91%',good:true},
+                  {k:'On-time delivery rate',v:'94.2%',good:true},
+                  {k:'Approval response time',v:'1.4 days',good:true},
+                  {k:'Open support tickets',v:'3',good:true},
+                ].map(function(r){
+                  return RC('div',{key:r.k,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 0',borderBottom:'1px solid var(--b1)'}},
+                    RC('span',{style:{fontSize:11.5,color:'var(--tertiary)'}},r.k),
+                    RC('span',{style:{fontSize:12,fontWeight:700,color:r.good?'#007A4D':'var(--red)'}},r.v)
+                  );
+                })
+              )
+            )
+          )
+        )
+      ),
+
+      // ── TAB: PACKAGES ───────────────────────────────
+      tab==='packages' && RC('div',{className:'fade'},
+        RC('div',{className:'two-col',style:{marginBottom:14}},
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},
+              RC('div',null,
+                RC('div',{className:'ct'},'Package Distribution — Detail'),
+                RC('div',{className:'cs'},'Current distribution and month-over-month movement')
+              )
+            ),
+            RC('div',{className:'cb'},
+              RC('div',{style:{display:'flex',alignItems:'center',gap:28,marginBottom:20}},
+                RC('div',{style:{position:'relative',flexShrink:0}},
+                  (function(){
+                    var sz=160, r=62, cx=sz/2, cy=sz/2;
+                    var total=TOTAL_SMBS;
+                    var startAngle=-Math.PI/2;
+                    var paths = PACKAGES.map(function(p){
+                      var angle = (p.count/total)*2*Math.PI;
+                      var x1=cx+r*Math.cos(startAngle), y1=cy+r*Math.sin(startAngle);
+                      var x2=cx+r*Math.cos(startAngle+angle), y2=cy+r*Math.sin(startAngle+angle);
+                      var large=angle>Math.PI?1:0;
+                      var d='M'+cx+' '+cy+' L'+x1+' '+y1+' A'+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+' Z';
+                      startAngle+=angle;
+                      return RC('path',{key:p.tier,d:d,fill:p.color,opacity:.85});
+                    });
+                    return RC('svg',{width:sz,height:sz},
+                      RC('circle',{cx:cx,cy:cy,r:50,fill:'#fff',stroke:'var(--b1)',strokeWidth:1}),
+                      paths,
+                      RC('text',{x:cx,y:cy-6,textAnchor:'middle',fontSize:22,fontWeight:800,fill:'var(--midnight)',fontFamily:'Inter'},total),
+                      RC('text',{x:cx,y:cy+12,textAnchor:'middle',fontSize:10,fill:'var(--tertiary)',fontFamily:'Inter'},'Active SMBs')
+                    );
+                  })()
+                ),
+                RC('div',{style:{flex:1}},
+                  PACKAGES.map(function(p,i){
+                    var pct=Math.round((p.count/TOTAL_SMBS)*100);
+                    var delta=p.count-p.prev;
+                    return RC('div',{key:i,style:{display:'flex',alignItems:'center',gap:10,marginBottom:12}},
+                      RC('div',{style:{width:10,height:10,borderRadius:1,background:p.color,flexShrink:0}}),
+                      RC('div',{style:{flex:1}},
+                        RC('div',{style:{display:'flex',justifyContent:'space-between'}},
+                          RC('span',{style:{fontSize:12.5,fontWeight:700,color:'var(--midnight)'}},p.tier+' Plan'),
+                          RC('div',{style:{display:'flex',gap:6,alignItems:'center'}},
+                            RC('span',{style:{fontSize:14,fontWeight:800,color:'var(--midnight)'}},p.count),
+                            RC('span',{style:{fontSize:10.5,color:'var(--tertiary)'}},'SMBs'),
+                            RC('span',{style:{fontSize:11,fontWeight:700,color:delta>=0?'#007A4D':'var(--red)'}},
+                              (delta>=0?'↑ +':'↓ ')+Math.abs(delta))
+                          )
+                        ),
+                        RC('div',{style:{fontSize:10.5,color:'var(--tertiary)',marginTop:1}},'AED '+p.price+'/mo · '+pct+'% of portfolio'),
+                        RC('div',{style:{height:4,background:'var(--bg2)',borderRadius:1,marginTop:4}},
+                          RC('div',{style:{width:pct+'%',height:'100%',background:p.color,borderRadius:1}})
+                        )
+                      )
+                    );
+                  })
+                )
+              ),
+              RC('div',{style:{background:'var(--bg)',border:'1px solid var(--b1)',padding:'12px 14px',marginTop:4}},
+                RC('div',{style:{fontSize:11,fontWeight:700,color:'var(--tertiary)',marginBottom:6,textTransform:'uppercase',letterSpacing:'.06em'}},'Gross Monthly Revenue Estimate'),
+                RC('div',{style:{display:'flex',gap:24}},
+                  PACKAGES.map(function(p){
+                    return RC('div',{key:p.tier},
+                      RC('div',{style:{fontSize:10.5,color:'var(--tertiary)'}},p.tier),
+                      RC('div',{style:{fontSize:13,fontWeight:800,color:'var(--midnight)'}},
+                        'AED '+(p.count*p.price).toLocaleString()
+                      )
+                    );
+                  }),
+                  RC('div',null,
+                    RC('div',{style:{fontSize:10.5,color:'var(--tertiary)'}},'Total'),
+                    RC('div',{style:{fontSize:13,fontWeight:800,color:'var(--red)'}},
+                      'AED '+totalMRR.toLocaleString()
+                    )
+                  )
+                ),
+                RC('div',{style:{fontSize:10,color:'var(--tertiary)',marginTop:6}},
+                  '* Gross revenue before e& revenue share. Reflects subscriptions only, excludes add-ons.'
+                )
+              )
+            )
+          ),
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},
+              RC('div',null,
+                RC('div',{className:'ct'},'Monthly Net New by Package'),
+                RC('div',{className:'cs'},'Activations vs churns — last 6 months')
+              )
+            ),
+            RC('div',{className:'cb'},
+              CHURN_DATA.map(function(d,i){
+                var net=d.activated-d.churned;
+                return RC('div',{key:i,style:{display:'flex',alignItems:'center',gap:10,marginBottom:10}},
+                  RC('div',{style:{width:32,flexShrink:0,fontSize:11,fontWeight:700,color:'var(--tertiary)'}},d.month),
+                  RC('div',{style:{flex:1}},
+                    RC('div',{style:{display:'flex',gap:3,marginBottom:2}},
+                      RC('div',{style:{height:14,background:'#007A4D',borderRadius:'1px 0 0 1px',opacity:.8,
+                        width:Math.max(d.activated*14,4),transition:'width .3s'}},null),
+                      d.churned>0&&RC('div',{style:{height:14,background:'var(--red)',borderRadius:'0 1px 1px 0',opacity:.7,
+                        width:Math.max(d.churned*14,4),transition:'width .3s'}},null)
+                    ),
+                    RC('div',{style:{display:'flex',gap:10,fontSize:10}},
+                      RC('span',{style:{color:'#007A4D'}},'↑ +'+d.activated),
+                      RC('span',{style:{color:'var(--red)'}},'↓ -'+d.churned)
+                    )
+                  ),
+                  RC('div',{style:{width:32,textAlign:'right',fontSize:12,fontWeight:700,
+                    color:net>0?'#007A4D':net<0?'var(--red)':'var(--tertiary)'}},
+                    (net>0?'+':'')+net
+                  )
+                );
+              }),
+              RC('div',{style:{borderTop:'1px solid var(--b1)',marginTop:10,paddingTop:10,display:'flex',gap:14}},
+                RC('div',{style:{display:'flex',alignItems:'center',gap:4}},RC('div',{style:{width:10,height:8,background:'#007A4D',borderRadius:1,opacity:.8}}),RC('span',{style:{fontSize:10.5,color:'var(--tertiary)'}},'Activations')),
+                RC('div',{style:{display:'flex',alignItems:'center',gap:4}},RC('div',{style:{width:10,height:8,background:'var(--red)',borderRadius:1,opacity:.7}}),RC('span',{style:{fontSize:10.5,color:'var(--tertiary)'}},'Churns'))
+              )
+            )
+          )
+        )
+      ),
+
+      // ── TAB: CHURN ──────────────────────────────────
+      tab==='churn' && RC('div',{className:'fade'},
+        RC('div',{className:'sg4'},
+          [
+            {l:'Churn Rate (MTD)',v:churnRate+'%',note:'3 clients left in May',c:'#9B6000'},
+            {l:'Avg. Tenure at Churn',v:'2.3 months',note:'Short — onboarding risk',c:'var(--red)'},
+            {l:'NPS (last cycle)',v:'7.4 / 10',note:'↑ from 6.9 last month',c:'#007A4D'},
+            {l:'Retention Rate',v:((1-churnCount/totalPrev)*100).toFixed(1)+'%',note:'Month-to-date',c:'#00509E'},
+          ].map(function(s){
+            return RC('div',{key:s.l,className:'sc'},
+              RC('div',{className:'sc-top',style:{background:s.c}}),
+              RC('div',{className:'sc-lbl'},s.l),
+              RC('div',{className:'sc-val',style:{fontSize:22}},s.v),
+              RC('div',{className:'sc-chg',style:{color:'var(--tertiary)',fontSize:10.5}},s.note)
+            );
+          })
+        ),
+        RC('div',{className:'two-col'},
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},
+              RC('div',null,
+                RC('div',{className:'ct'},'Churned Clients — May 2025'),
+                RC('div',{className:'cs'},'3 accounts cancelled or not renewed')
+              ),
+              Tag('t-warn','3 this month')
+            ),
+            CHURN_CLIENTS.map(function(c,i){
+              return RC('div',{key:i,style:{display:'flex',gap:14,padding:'14px 18px',borderBottom:i<CHURN_CLIENTS.length-1?'1px solid var(--b1)':'none'}},
+                RC('div',{style:{width:38,height:38,background:'#fef2f2',border:'1px solid rgba(231,0,11,.2)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}},
+                  RC('i',{className:'fa-solid fa-xmark',style:{color:'var(--red)',fontSize:16}})
+                ),
+                RC('div',{style:{flex:1}},
+                  RC('div',{style:{fontSize:13,fontWeight:700,color:'var(--midnight)'}},c.nm),
+                  RC('div',{style:{display:'flex',gap:8,marginTop:3}},
+                    Tag(c.tier==='Pro'?'t-red':c.tier==='Growth'?'t-info':'t-neu',c.tier),
+                    RC('span',{style:{fontSize:11,color:'var(--tertiary)'}},c.vert)
+                  ),
+                  RC('div',{style:{marginTop:6,fontSize:11.5,color:'var(--secondary)'}},
+                    RC('b',null,'Reason: '),c.reason
+                  )
+                ),
+                RC('div',{style:{fontSize:11,color:'var(--tertiary)',textAlign:'right',flexShrink:0}},c.date)
+              );
+            })
+          ),
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},
+              RC('div',null,
+                RC('div',{className:'ct'},'Churn Trend — 6 Months'),
+                RC('div',{className:'cs'},'Monthly churn rate')
+              )
+            ),
+            RC('div',{className:'cb'},
+              RC('div',{className:'chart'},
+                CHURN_DATA.map(function(d,i){
+                  var mx=4;
+                  return RC('div',{key:i,className:'cbar-w'},
+                    RC('div',{className:'cbar-v',style:{color:i===CHURN_DATA.length-1?'#9B6000':'var(--tertiary)',fontSize:10}},d.churned),
+                    RC('div',{className:'cbar',style:{height:Math.max((d.churned/mx)*60,4),background:i===CHURN_DATA.length-1?'#9B6000':'rgba(155,96,0,.3)'}}),
+                    RC('div',{className:'cbar-l'},d.month)
+                  );
+                })
+              ),
+              RC('div',{style:{marginTop:18,padding:'12px 0',borderTop:'1px solid var(--b1)'}}),
+              RC('div',{style:{fontSize:12.5,color:'var(--secondary)',lineHeight:1.7}},
+                RC('b',null,'EIS ops note: '),
+                'Average churn tenure is 2.3 months — most exits happen during onboarding. Content and platform satisfaction surveys show high NPS (7.4) among established clients. Recommended action: review 30-day check-in SOP for new activations.'
+              )
+            )
+          )
+        )
+      ),
+
+      // ── TAB: VERTICALS ──────────────────────────────
+      tab==='verticals' && RC('div',{className:'fade'},
+        RC('div',{className:'two-col'},
+          RC('div',{className:'card'},
+            RC('div',{className:'ch'},
+              RC('div',null,
+                RC('div',{className:'ct'},'Clients per Vertical'),
+                RC('div',{className:'cs'},TOTAL_SMBS+' active · 7 industry segments')
+              )
+            ),
+            RC('div',{className:'cb'},
+              VERTICALS.map(function(v,i){
+                var pct=Math.round((v.count/TOTAL_SMBS)*100);
+                var delta=v.count-v.prev;
+                return RC('div',{key:i,style:{marginBottom:14}},
+                  RC('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}},
+                    RC('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                      RC('div',{style:{width:8,height:8,borderRadius:'50%',background:v.color,flexShrink:0}}),
+                      RC('span',{style:{fontSize:12.5,fontWeight:700,color:'var(--midnight)'}},v.name)
+                    ),
+                    RC('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                      RC('span',{style:{fontSize:16,fontWeight:800,letterSpacing:'-.02em',color:'var(--midnight)'}},v.count),
+                      RC('span',{style:{fontSize:10.5,color:'var(--tertiary)'}},'('+pct+'%)'),
+                      RC('span',{style:{fontSize:11,fontWeight:700,color:delta>0?'#007A4D':delta<0?'var(--red)':'var(--tertiary)'}},
+                        delta>0?'↑ +'+delta:delta<0?'↓ '+delta:'—')
+                    )
+                  ),
+                  RC('div',{style:{height:8,background:'var(--bg2)',borderRadius:1}},
+                    RC('div',{style:{width:pct+'%',height:'100%',background:v.color,borderRadius:1,opacity:.8}})
+                  )
+                );
+              })
+            )
+          ),
+          RC('div',{style:{display:'flex',flexDirection:'column',gap:14}},
+            RC('div',{className:'card'},
+              RC('div',{className:'ch'},
+                RC('div',null,
+                  RC('div',{className:'ct'},'Vertical Coverage'),
+                  RC('div',{className:'cs'},'e& SMB vertical growth opportunity')
+                )
+              ),
+              RC('div',{className:'cb'},
+                (function(){
+                  var sorted=[].concat(VERTICALS).sort(function(a,b){return b.count-a.count;});
+                  var maxCount = sorted[0].count;
+                  return sorted.map(function(v,i){
+                    return RC('div',{key:i,style:{display:'flex',alignItems:'center',gap:10,marginBottom:10}},
+                      RC('div',{style:{width:22,fontSize:11,fontWeight:700,color:'var(--tertiary)',textAlign:'right',flexShrink:0}},i+1),
+                      RC('div',{style:{flex:1}},
+                        RC('div',{style:{fontSize:11.5,fontWeight:600,color:'var(--secondary)',marginBottom:3}},v.name),
+                        RC('div',{style:{display:'flex',gap:3,alignItems:'center'}},
+                          RC('div',{style:{height:6,background:v.color,borderRadius:1,opacity:.75,
+                            width:Math.round((v.count/maxCount)*160)+'px'}}),
+                          RC('span',{style:{fontSize:10.5,fontWeight:700,color:v.color,marginLeft:4}},v.count)
+                        )
+                      )
+                    );
+                  });
+                })()
+              )
+            ),
+            RC('div',{className:'card'},
+              RC('div',{className:'ch'},RC('div',{className:'ct'},'Top Growth Verticals')),
+              RC('div',{className:'cb'},
+                [].concat(VERTICALS)
+                  .filter(function(v){return v.count>v.prev;})
+                  .sort(function(a,b){return (b.count-b.prev)-(a.count-a.prev);})
+                  .map(function(v,i){
+                    var growth = Math.round(((v.count-v.prev)/Math.max(v.prev,1))*100);
+                    return RC('div',{key:i,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 0',borderBottom:'1px solid var(--b1)'}},
+                      RC('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                        RC('div',{style:{width:8,height:8,borderRadius:'50%',background:v.color}}),
+                        RC('span',{style:{fontSize:12.5,color:'var(--midnight)'}},v.name)
+                      ),
+                      RC('div',{style:{display:'flex',alignItems:'center',gap:6}},
+                        RC('span',{style:{fontSize:12,fontWeight:700,color:'#007A4D'}},'↑ '+growth+'%'),
+                        RC('span',{style:{fontSize:11,color:'var(--tertiary)'}},v.prev+'→'+v.count)
+                      )
+                    );
+                  })
+              )
+            )
+          )
+        )
+      ),
+
+      // ── READ-ONLY NOTICE ─────────────────────────────
+      RC('div',{style:{marginTop:14,padding:'10px 16px',background:'#eff6ff',border:'1px solid rgba(0,80,158,.15)',display:'flex',alignItems:'center',gap:10}},
+        RC('i',{className:'fa-solid fa-circle-info',style:{color:'#00509E',fontSize:14,flexShrink:0}}),
+        RC('span',{style:{fontSize:11.5,color:'#00509E',lineHeight:1.6}},
+          RC('b',null,'Read-only view. '),
+          'This dashboard shows aggregate portfolio-level metrics only. Individual SMB account data, content, and operational details are accessible to EIS Operations only. All access to this view is logged in the immutable audit trail.'
+        )
+      )
+    )
+  );
+}
+
+var AM_NAV = [
+  {sec:'Portfolio',items:[{id:'am-overview',icon:'fa-solid fa-chart-pie',lbl:'Portfolio Overview'}]},
+  {sec:'Analytics',items:[
+    {id:'am-overview',icon:'fa-solid fa-users',lbl:'Active Clients'},
+    {id:'am-overview',icon:'fa-solid fa-box-open',lbl:'Package Distribution'},
+    {id:'am-overview',icon:'fa-solid fa-rotate',lbl:'Churn & Retention'},
+    {id:'am-overview',icon:'fa-solid fa-layer-group',lbl:'Clients by Vertical'},
+  ]}
+];
+var AM_SC = {'am-overview':AcctMgrOverview};
+
+var LOGO_PATH = 'M18.2518 50.3853C23.5895 50.3853 27.629 48.4499 30.423 45.7172C33.2716 48.6135 37.5428 50.3939 42.7698 50.3939C49.2149 50.3939 54.4487 47.8417 58.4745 43.8823L63.6436 49.5181H74.5711L63.3641 37.3929C65.9273 32.8461 67.5274 27.8204 68.0647 22.6286H60.0113C59.8339 25.7236 59.2007 28.7754 58.1321 31.6855C57.1804 34.3263 55.7722 36.7795 53.9716 38.933C51.3547 41.952 48.0019 43.8993 44.1736 43.8993C39.6554 43.8993 36.5547 41.9639 35.3774 38.7269H26.7669C25.3579 42.0832 22.0715 43.7613 17.911 43.7613C13.3451 43.7613 8.6463 40.4732 8.11304 33.7606H35.0469C35.7352 30.4588 38.3487 27.9816 42.5721 26.3836C42.5721 26.3836 46.4787 24.9422 50.3581 23.2845C55.7264 20.8039 59.7523 16.3743 59.7523 10.7333C59.7523 2.74807 52.9085 0 46.7343 0C38.9484 0 33.1847 4.0923 33.1847 10.6039C33.1847 14.427 35.2684 18.0507 38.3538 21.6745C36.7282 22.2473 35.1703 22.9962 33.7078 23.9081C31.2221 17.0524 25.501 12.6091 17.7185 12.6091C7.44859 12.6091 0 20.3269 0 31.1897C0 42.0525 6.64444 50.3836 18.2535 50.3836H18.2518V50.3853ZM46.7905 6.06348V6.03622C49.7413 6.03622 52.1572 7.71267 52.1572 11.0025C52.1572 14.0215 50.3461 16.9757 46.2521 18.7884L46.1874 18.7186C43.7681 16.1664 41.4869 13.2173 41.4869 10.3994C41.4869 7.58148 43.9692 6.06348 46.7905 6.06348ZM17.7083 18.8617V18.8464C22.4054 18.8464 26.7038 22.2725 26.9049 27.9101H8.11133C8.78089 21.0799 13.9499 18.8617 17.7083 18.8617ZM3.84696 61.2039C1.62022 61.2039 0.00511074 62.8667 0.00511074 65.2484C0.00511074 67.4956 1.45837 69.4208 3.97474 69.4208C4.76582 69.4554 5.54565 69.2238 6.1896 68.763C6.83354 68.3022 7.30442 67.6388 7.52696 66.8789H5.82496C5.5183 67.6098 4.80444 67.9761 3.90318 67.9761C2.91504 67.9761 1.89452 67.2605 1.77696 65.7987H7.60363C7.75015 63.1597 6.23044 61.2022 3.84867 61.2022L3.84696 61.2039ZM1.78378 64.5312C1.79939 63.9925 2.02705 63.4818 2.41725 63.1101C2.80745 62.7384 3.32862 62.5358 3.86741 62.5464C4.96289 62.5464 5.85222 63.434 5.85222 64.5312H1.78378ZM10.655 59.3059H8.92059V61.3776H7.75696V62.6367H8.92059V67.1736C8.92059 68.7768 9.25793 69.23 10.9327 69.23H12.2156V67.9045H11.5886C10.8458 67.9045 10.655 67.7052 10.655 66.9113V62.635H12.2428V61.3776H10.655V59.3059ZM14.9994 61.3776H13.2633V69.2317H14.9994V61.3776ZM14.9994 58.6517H13.2633V60.4014H14.9994V58.6517ZM20.0645 64.5465L18.9571 64.3267C18.3063 64.187 17.9076 63.923 17.9076 63.3948C17.9076 62.8667 18.6061 62.5327 19.366 62.5327C20.2383 62.5327 20.8925 62.8104 21.0833 63.526H22.6678C22.3458 61.9501 20.9487 61.2039 19.4205 61.2039C17.7338 61.2039 16.2448 62.054 16.2448 63.4817C16.2448 64.9128 17.3011 65.5108 18.6266 65.7732L19.8192 66.0066C20.5893 66.1497 21.1719 66.4632 21.1719 67.0867C21.1719 67.7103 20.4853 68.1073 19.5841 68.1073C18.5636 68.1073 17.9809 67.6302 17.8224 66.8363H16.1307C16.3215 68.3253 17.6027 69.4208 19.5244 69.4208C21.3031 69.4208 22.8433 68.5162 22.8433 66.8806C22.8433 65.3404 21.6507 64.8532 20.0645 64.5465ZM30.5559 64.5176C30.6002 62.0097 29.147 61.1476 27.2524 61.1476C25.3596 61.1476 24.0324 62.2397 23.9183 63.848H25.622C25.6816 62.899 26.3529 62.4305 27.2099 62.4305C28.0668 62.4305 28.8403 62.8394 28.8403 64.1802V64.3267C25.9713 64.6215 23.569 65.1139 23.5537 67.0697C23.5537 68.5008 24.7463 69.4208 26.45 69.4208C27.6034 69.4208 28.5319 69.0119 29.0277 68.1669C29.0464 68.5247 29.0959 68.879 29.1742 69.23H30.7621C30.5963 68.3454 30.5181 67.4466 30.5287 66.5467C30.5287 65.8311 30.5559 64.9128 30.5559 64.5176ZM28.8846 66.1378C28.8846 67.4633 28.1264 68.1226 26.8436 68.1226C25.973 68.1226 25.4056 67.7154 25.4039 67.0322C25.4039 66.1207 26.4091 65.7715 28.8846 65.5381V66.1378ZM33.7861 58.6517H32.0364V69.2317H33.7879L33.7861 58.6517ZM41.8821 64.5176C41.9264 62.0097 40.4732 61.1476 38.5787 61.1476C36.6859 61.1476 35.3587 62.2397 35.2445 63.848H36.9482C37.0061 62.899 37.6774 62.4305 38.5344 62.4305C39.3913 62.4305 40.1665 62.8394 40.1665 64.1802V64.3267C37.2958 64.6215 34.8953 65.1139 34.8953 67.0663C34.8953 68.4957 36.0896 69.4174 37.7916 69.4174C38.9484 69.4174 39.8769 69.0187 40.3539 68.1669C40.3744 68.5247 40.4221 68.879 40.5004 69.23H42.0883C41.922 68.3454 41.8433 67.4467 41.8532 66.5467C41.8532 65.8311 41.8804 64.9145 41.8804 64.5193L41.8821 64.5176ZM40.2108 66.1378C40.2108 67.4633 39.4527 68.1226 38.1698 68.1226C37.2992 68.1226 36.7318 67.7154 36.7284 67.0322C36.7318 66.1207 37.737 65.7715 40.2108 65.5381V66.1378ZM45.2998 59.3059H43.5961V61.3776H42.4307V62.6367H43.5978V67.1736C43.5978 68.7768 43.93 69.23 45.6064 69.23H46.8876V67.9045H46.2334C45.4906 67.9045 45.2998 67.7052 45.2998 66.9113V62.635H46.8876V61.3776H45.2998V59.3059ZM57.8203 64.5176C57.8646 62.0097 56.4028 61.1476 54.5151 61.1476C52.624 61.1476 51.2985 62.2397 51.1793 63.848H52.8864C52.946 62.899 53.6173 62.4305 54.4742 62.4305C55.3312 62.4305 56.1047 62.8394 56.1047 64.1802V64.3267C53.239 64.6215 50.8334 65.1139 50.813 67.0697C50.813 68.5008 52.009 69.4208 53.711 69.4208C54.8593 69.4208 55.7912 69.0119 56.287 68.1669C56.3057 68.5247 56.3551 68.879 56.4352 69.23H58.023C57.8607 68.345 57.7837 67.4464 57.793 66.5467C57.793 65.8311 57.8203 64.9128 57.8203 64.5176ZM56.149 66.1378C56.149 67.4633 55.3908 68.1226 54.1079 68.1226C53.2373 68.1226 52.67 67.7154 52.6666 67.0322C52.67 66.1207 53.6752 65.7715 56.149 65.5381V66.1378ZM63.4136 61.2039C62.9401 61.1744 62.4678 61.2776 62.0498 61.5018C61.6317 61.726 61.2845 62.0624 61.0471 62.4731V61.3776H59.3161V69.2317H61.0471V65.0576C61.0471 63.6402 61.5429 62.6213 62.8701 62.6213C64.1956 62.6213 64.3557 63.6572 64.3557 64.7203V69.23H66.0764V64.2995C66.0764 62.4305 65.3081 61.2039 63.4136 61.2039ZM72.8623 62.4305C72.6185 62.0368 72.2738 61.7154 71.864 61.4997C71.4542 61.2841 70.9942 61.1819 70.5316 61.2039C68.6814 61.2039 67.1259 62.7764 67.1259 65.3047C67.1259 67.833 68.6814 69.4208 70.5333 69.4208C70.9956 69.4426 71.4554 69.3404 71.8649 69.1247C72.2744 68.909 72.6188 68.5877 72.8623 68.1942V69.2317H74.5933V58.6517H72.8623V62.4305ZM70.9133 68.0033C69.7564 68.0033 68.9267 66.9675 68.9267 65.3047C68.9267 63.6402 69.7786 62.6213 70.9133 62.6213C72.0479 62.6213 72.9373 63.4936 72.9373 65.3047C72.9373 67.114 72.0684 68.0033 70.9133 68.0033Z';
+
+function logoSvg(fill, w, h) {
+  return RC('svg',{width:w,height:h,viewBox:'0 0 74.5933 69.4242',fill:'none',xmlns:'http://www.w3.org/2000/svg',style:{display:'block'}},
+    RC('path',{d:LOGO_PATH,fill:fill})
+  );
+}
+
+function LoginScreen(props) {
+  var es = useState(''); var email = es[0], setEmail = es[1];
+  var pws = useState(''); var pass = pws[0], setPass = pws[1];
+  var errs = useState(''); var error = errs[0], setError = errs[1];
+
+  function handleSignIn() {
+    props.onLogin();
+  }
+
+  function handleKeyDown(e) { if (e.key === 'Enter') handleSignIn(); }
+
+  return RC('div',{className:'login-wrap'},
+    // Left Panel - Form
+    RC('div',{className:'login-left'},
+      RC('div',{className:'login-logo'},
+        logoSvg('#E00800',75,69),
+        RC('div',{className:'login-logo-text'},'Request Management')
+      ),
+      RC('div',{className:'login-welcome'},'Welcome back'),
+      RC('div',{className:'login-sub'},'Sign in to your account to continue'),
+      RC('div',{className:'login-fields'},
+        RC('div',{className:'login-field-group'},
+          RC('label',{className:'login-label'},'Email address'),
+          RC('div',{className:'login-input-wrap'},
+            RC('div',{className:'login-input-inner'},
+              RC('div',{className:'login-input-label'},'Email'),
+              RC('input',{className:'login-input',type:'email',placeholder:'etisalat@etisalat.com',value:email,onChange:function(e){setEmail(e.target.value);},onKeyDown:handleKeyDown,style:{padding:0}})
+            )
+          )
+        ),
+        RC('div',{className:'login-field-group',style:{marginTop:24}},
+          RC('label',{className:'login-label'},'Password'),
+          RC('div',{className:'login-input-wrap'},
+            RC('div',{className:'login-input-inner'},
+              RC('div',{className:'login-input-label'},'Password'),
+              RC('input',{className:'login-input',type:'password',placeholder:'············',value:pass,onChange:function(e){setPass(e.target.value);},onKeyDown:handleKeyDown,style:{padding:0}})
+            )
+          )
+        )
+      ),
+      error && RC('div',{className:'login-error'},error),
+      RC('button',{className:'login-forgot'},'Forgot password?'),
+      RC('button',{className:'login-btn',onClick:handleSignIn},'SIGN IN')
+    ),
+    // Right Panel - Brand
+    RC('div',{className:'login-right'},
+      logoSvg('#FFFFFF',75,69),
+      RC('div',{className:'login-right-title'},'Request Management System'),
+      RC('div',{className:'login-right-desc'},'Streamline your business requests')
+    )
+  );
+}
+
+function App() {
+  var ls = useState(false); var loggedIn = ls[0], setLoggedIn = ls[1];
+  var ps = useState('smb'), ss = useState('dash');
+  var portal=ps[0],setPortal=ps[1], screen=ss[0],setScreen=ss[1];
+
+  if (!loggedIn) {
+    return RC(LoginScreen,{onLogin:function(){setLoggedIn(true);}});
+  }
+
+  var nav = portal==='smb'?SMB_NAV:portal==='ops'?OPS_NAV:AM_NAV;
+  var screens = portal==='smb'?SMB_SC:portal==='ops'?OPS_SC:AM_SC;
+  var Screen = screens[screen]||(portal==='smb'?SMBDash:portal==='ops'?OpsPortfolio:AcctMgrOverview);
+  var user = portal==='smb'
+    ? {nm:'Al Reem Restaurant',rl:'Growth Plan · Dubai Marina',init:'AR',tier:'Growth'}
+    : portal==='ops'
+    ? {nm:'Sara Al Mansoori',rl:'EIS Operator — Digital Services',init:'SM',tier:null}
+    : {nm:'Khalid Al Nasser',rl:'e& Account Manager · SMB Services',init:'KN',tier:null};
+
+  function sw(p) { setPortal(p); setScreen(p==='smb'?'dash':p==='ops'?'portfolio':'am-overview'); }
+
+  return RC('div',null,
+    // Top bar
+    RC('div',{className:'topbar'},
+      RC('div',{style:{display:'flex',alignItems:'center'}},
+        RC('div',{className:'tb-logo'},logoSvg('#e7000b',56,26)),
+        RC('div',{className:'tb-pipe'}),
+        RC('div',{className:'tb-svc'},'SMB Digital Growth Platform')
+      ),
+      RC('div',{className:'tb-switch'},
+        RC('button',{className:'tpb'+(portal==='smb'?' on':''),onClick:function(){sw('smb');}},'SMB Portal'),
+        RC('button',{className:'tpb'+(portal==='ops'?' on':''),onClick:function(){sw('ops');}},'EIS Operator'),
+        RC('button',{className:'tpb'+(portal==='am'?' on':''),onClick:function(){sw('am');}},'e& Account Mgr')
+      ),
+      RC('div',{className:'tb-badge'},'Interactive Prototype · EIS')
+    ),
+    // Shell
+    RC('div',{className:'shell'},
+      // Sidebar
+      RC('div',{className:'sidebar'},
+        RC('div',{className:'sb-head'},
+          RC('div',{className:'sb-av-row'},
+            RC('div',{className:'sb-av'},user.init),
+            RC('div',null,
+              RC('div',{className:'sb-nm'},portal==='smb'?user.nm.split(' ').slice(0,2).join(' '):portal==='ops'?'Sara Al Mansoori':'Khalid Al Nasser'),
+              RC('div',{className:'sb-rl'},user.rl)
+            )
+          ),
+          user.tier && RC('div',{className:'sb-tier'},user.tier+' Plan')
+        ),
+        RC('div',{className:'sb-nav'},
+          nav.map(function(s){
+            return RC('div',{key:s.sec},
+              RC('div',{className:'nav-sec'},s.sec),
+              s.items.map(function(item){
+                return RC('div',{key:item.id,className:'nav-it'+(screen===item.id?' on':''),onClick:function(){setScreen(item.id);}},
+                  RC('i',{className:item.icon+' ni-icon',style:{color:'var(--red)',width:16,textAlign:'center'}}),
+                  RC('span',{className:'ni-lbl'},item.lbl),
+                  item.badge&&RC('span',{className:'ni-badge'},item.badge)
+                );
+              })
+            );
+          })
+        ),
+        RC('div',{className:'sb-foot'},
+          RC('div',{className:'sb-dot'}),
+          portal==='smb'?'EIS team online':portal==='ops'?'Platform v1.0 · Live':'Read-only · Logged'
+        )
+      ),
+      // Main
+      RC('div',{className:'main'},RC(Screen,null))
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(RC(App,null));
+</script>
+</body>
+</html>
